@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>광고 기획 파이프라인 시연 (기록 재생)</title>
+<style>
+:root{--bg:#f4f3ef;--card:#fff;--ink:#1c1c1c;--quiet:#5d5d5d;--line:#dcdad3;--accent:#2f6fd6;--accent-bg:#eaf1fc;--warn:#b26a00;--warn-bg:#fff4e0;--good:#2e7d4f;--good-bg:#e7f4ec;--bad:#b3261e;--bad-bg:#fbe9e7}
+@media (prefers-color-scheme:dark){:root{--bg:#18191b;--card:#222326;--ink:#ececec;--quiet:#a3a3a3;--line:#3a3b3f;--accent:#7aa7f0;--accent-bg:#1f2b40;--warn:#f0b35a;--warn-bg:#3a2d17;--good:#6cc492;--good-bg:#1b3326;--bad:#f08a80;--bad-bg:#3d1f1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;line-height:1.7}
+main{max-width:980px;margin:0 auto;padding:24px 20px 140px}
+h1{font-size:26px;margin:4px 0 6px} h2{font-size:20px;margin:0 0 10px} h3{font-size:16px;margin:0 0 6px} h4{font-size:15px;margin:12px 0 4px}
+p{margin:0 0 8px} ul{margin:0 0 8px;padding-left:20px} li.l1{margin-left:18px} li.l2{margin-left:36px}
+.banner{border:1.5px solid var(--accent);background:var(--accent-bg);border-radius:10px;padding:10px 14px;margin:10px 0 20px;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.02em;margin-bottom:2px}
+.cases{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 12px}
+.case{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;min-width:230px}
+.case.on{border-color:var(--accent);background:var(--accent-bg)}
+.case small{display:block;color:var(--quiet);font-size:13px}
+textarea{width:100%;min-height:150px;font:inherit;font-size:14.5px;line-height:1.6;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 20px;cursor:pointer;background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.lib{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;transition:all .4s}
+.lib b{color:var(--quiet);margin-right:6px}
+.lib .s2{color:var(--quiet);font-size:12.5px}
+.lib.dim{opacity:.35}
+.lib.pick{border:2px solid var(--accent);background:var(--accent-bg);opacity:1}
+.call{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:15px}
+.call.warn{background:var(--warn-bg);border:1.5px solid var(--warn)}
+.call.good{background:var(--good-bg);border:1.5px solid var(--good)}
+.call b.t{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.sub{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.label{font-size:12.5px;color:var(--quiet);font-weight:700}
+details{margin-top:8px} summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700}
+.scroll{max-height:420px;overflow:auto;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:14.5px}
+table{border-collapse:collapse;width:100%;font-size:15px} th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} th{color:var(--quiet);font-size:13px}
+.pill{display:inline-block;min-width:40px;text-align:center;font-weight:700;border-radius:999px;padding:1px 10px;font-size:14px}
+.pill.P{background:var(--good-bg);color:var(--good)} .pill.NP{background:var(--bad-bg);color:var(--bad)}
+.reason{font-size:13.5px;color:var(--quiet)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;align-items:center;justify-content:center}
+#status{font-size:14px;color:var(--quiet);min-width:260px;text-align:center}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{font-size:13px;color:var(--quiet)}
+</style>
+</head>
+<body>
+<main>
+  <h1>일상극 + 틀 광고 기획 파이프라인</h1>
+  <div class="banner"><b>기록 재생</b> · 본 실험(run 07)에서 Claude가 사람 개입 없이 실제로 만든 결과를 단계별로 다시 보여 줍니다. 실시간 생성이 아닙니다. 모든 글은 저장소의 실행 결과 파일 그대로입니다.</div>
+
+  <section class="card" id="input">
+    <span class="step">브리프 입력</span>
+    <h2>광고 브리프</h2>
+    <div class="cases" id="cases"></div>
+    <textarea id="brief" spellcheck="false" placeholder="위에서 브리프를 고르세요"></textarea>
+    <div style="margin-top:10px"><button class="btn" id="run" disabled>파이프라인 실행</button></div>
+  </section>
+
+  <div id="out"></div>
+  <p class="foot">자료: runs/07_claude (library, selection.md, ad), runs/07_eval (판정 에이전트, 사람 평가). 만든 스크립트: prompts/demo/build_demo.py</p>
+</main>
+<div id="bar"><span id="status">브리프를 고르고 실행을 누르세요</span><button class="btn" id="next" disabled>다음 단계 ▶</button></div>
+<script>
+const DATA = /*DATA*/null;
+const $ = s => document.querySelector(s), out = $('#out');
+let C = null, step = 0, typing = null;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+DATA.cases.forEach((c, i) => {
+  const b = document.createElement('button'); b.className = 'case';
+  b.innerHTML = `<b>${esc(c.btitle)}</b><small>${esc(c.tag)}</small>`;
+  b.onclick = () => pick(i, b); $('#cases').appendChild(b);
+});
+function pick(i, btn) {
+  document.querySelectorAll('.case').forEach(x => x.classList.remove('on')); btn.classList.add('on');
+  C = DATA.cases[i]; out.innerHTML = ''; step = 0; $('#next').disabled = true; $('#run').disabled = true;
+  $('#status').textContent = '브리프 입력 중…';
+  clearInterval(typing); const ta = $('#brief'), text = C.brief; let k = 0; ta.value = '';
+  typing = setInterval(() => { k += 6; ta.value = text.slice(0, k); ta.scrollTop = ta.scrollHeight;
+    if (k >= text.length) { clearInterval(typing); $('#run').disabled = false; $('#status').textContent = '실행을 누르세요'; } }, 16);
+}
+$('#run').onclick = () => { out.innerHTML = ''; step = 0; advance(); };
+$('#next').onclick = () => advance();
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' && !$('#next').disabled) advance(); });
+const STAGES = [
+  ['라이브러리 불러오는 중', stageLib],
+  ['3단: 브리프에 맞는 극 고르는 중', stageSelect],
+  ['고른 극의 1단·2단 결과 불러오는 중', stageSketch],
+  ['3단: 광고안 불러오는 중', stageAd],
+  ['평가 결과 불러오는 중', stageEval],
+];
+function advance() {
+  if (step >= STAGES.length) return;
+  const [label, fn] = STAGES[step]; $('#next').disabled = true; $('#run').disabled = true;
+  $('#status').innerHTML = `<span class="spin"></span>${label}…`;
+  setTimeout(() => { fn(); step++; const done = step >= STAGES.length;
+    $('#status').textContent = done ? '끝 · 다른 브리프를 골라 다시 볼 수 있어요' : `${step} / ${STAGES.length} 단계 완료`;
+    $('#next').disabled = done; $('#run').disabled = false; }, 900);
+}
+function card(stepLabel, title, body) {
+  const s = document.createElement('section'); s.className = 'card';
+  s.innerHTML = `<span class="step">${stepLabel}</span><h2>${title}</h2>${body}`; out.appendChild(s);
+  s.scrollIntoView({behavior: 'smooth', block: 'start'}); return s;
+}
+function stageLib() {
+  card('1단 + 2단 · 브리프가 오기 전에 미리 만든 결과', '라이브러리: 일상극 12편과 틀 씌운 판 12편',
+    `<p class="reason">1단 에이전트가 소재 묶음마다 일상극을 쓰고, 2단 에이전트가 각각에 틀을 하나씩 씌웠습니다. 위가 일상극, 아래가 틀 씌운 판 제목입니다.</p>
+     <div class="grid" id="libgrid">${DATA.lib.map(l => `<div class="lib" data-x="${l.x}"><b>${l.x}</b>${esc(l.s1)}<div class="s2">${esc(l.s2)}</div></div>`).join('')}</div>`);
+}
+function stageSelect() {
+  document.querySelectorAll('#libgrid .lib').forEach(e => e.classList.add(e.dataset.x === C.x ? 'pick' : 'dim'));
+  const call = C.unmet_none
+    ? `<div class="call good"><b class="t">못 채운 기준: 없음</b>관객 상황, 제품 자리, 결말 방향을 모두 채운 극입니다.</div>`
+    : `<div class="call warn"><b class="t">못 채운 기준: ${esc(C.unmet)}</b>사람 확인 지점 ③ · 에이전트가 맞지 않는 점을 스스로 적었습니다. 본 실험은 사람 개입 없이 그대로 진행했습니다.</div>`;
+  card('3단 · 극 고르기', `고른 극: ${C.x} 「${esc(C.s2title)}」`,
+    `${call}<details><summary>에이전트가 적은 선택 근거 전체</summary><div class="scroll">${C.sel}</div></details>`);
+  $('#libgrid').scrollIntoView({behavior: 'smooth', block: 'center'});
+  setTimeout(() => out.lastElementChild.scrollIntoView({behavior: 'smooth', block: 'start'}), 700);
+}
+function stageSketch() {
+  card('1단 → 2단 · 고른 극', '일상극과 틀 씌운 판',
+    `<div class="two">
+      <div class="sub"><div class="label">1단 일상극</div><h3>${esc(C.s1title)}</h3><div class="label">결말 한 줄</div>${C.s1end}
+        <details><summary>장면 전체</summary><div class="scroll">${C.s1scenes}</div></details></div>
+      <div class="sub"><div class="label">2단 틀 씌운 판</div><h3>${esc(C.s2title)}</h3><div class="label">씌운 틀</div>${C.s2frame}
+        <details><summary>장면 전체</summary><div class="scroll">${C.s2scenes}</div></details></div>
+    </div>`);
+}
+function stageAd() {
+  card('3단 · 광고안', esc(C.adtitle), `<div class="label">장면 단위 기술 (평가자가 본 글 그대로)</div><div class="scroll">${C.adscenes}</div>`);
+}
+function stageEval() {
+  const pill = v => `<span class="pill ${v}">${v}</span>`;
+  const rows = C.ev.map(e => `<tr><td><b>${e.cond === '틀 있음' ? '틀 있음' : '틀 없음 (비교판)'}</b></td><td>${pill(e.claude[0])}</td><td>${pill(e.gpt[0])}</td><td>${pill(e.human[0])}</td></tr>`).join('');
+  const reasons = C.ev.map(e => `<h4>${e.cond === '틀 있음' ? '틀 있음' : '틀 없음 (비교판)'}</h4><ul>
+      <li><b>Claude 판정자 ${e.claude[0]}</b> — ${esc(e.claude[1])}</li>
+      <li><b>GPT 판정자 ${e.gpt[0]}</b> — ${esc(e.gpt[1])}</li>
+      <li><b>사람 ${e.human[0]}</b> — ${esc(e.human[1] || '(이유 없음)')}</li></ul>`).join('');
+  card('평가 · 장면 글만 보고 P/NP', '판정 에이전트와 사람의 판정',
+    `<p class="reason">질문: 무슨 이야기인지 따라갈 수 있고, 무엇을 광고하는지 알겠고, 억지스러운 데가 없으면 P. 평가자는 모델과 틀 유무를 모릅니다. 사람은 한 편을 한 명이 봤습니다.</p>
+     <table><tr><th>판</th><th>Claude 판정자</th><th>GPT 판정자</th><th>사람</th></tr>${rows}</table>
+     <details><summary>판정 이유</summary><div class="scroll">${reasons}</div></details>`);
+}
+</script>
+</body>
+</html>
