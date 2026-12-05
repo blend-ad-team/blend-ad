@@ -21,6 +21,7 @@
 | `prompts/` | 영상 선별·레코드 작성·시청자 에이전트 프롬프트 |
 | `runs/` | 시험 가동 01~04, 파일럿 05, 폐기한 06, 본 실험 07의 전체 산출물 |
 | `docs/improvements.md` | 사람이 발견한 문제 → 원인 → 고친 것 → 다시 돌린 결과 |
+| `docs/report.md` | 최종 보고서 (그림: `docs/figures/`) |
 | `docs/stage_attribution.md` | 본 실험에서 사람이 짚은 문제가 몇 단계에서 생겼나 |
 
 ## 시험 가동
