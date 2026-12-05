@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>광고 기획 에이전트 · 라이브 데모</title>
+<style>
+:root{--bg:#f5f5f3;--card:#fff;--ink:#1d1d1f;--quiet:#66666b;--line:#e2e1dc;--accent:#e4572e;--accent-bg:#fdece6;--warn:#a85d00;--warn-bg:#fff3df;--good:#2e7d4f;--good-bg:#e6f4eb;--bad:#b3261e;--bad-bg:#fbe8e6;--blue:#2f6fd6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.65}
+header{background:var(--ink);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0} header p{margin:2px 0 0;color:#cfcfcf;font-size:14.5px}
+.live{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:#3ccf6e;box-shadow:0 0 0 0 rgba(60,207,110,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(60,207,110,0)}100%{box-shadow:0 0 0 0 rgba(60,207,110,0)}}
+select{font:inherit;font-size:14px;padding:4px 8px;border-radius:8px;border:0}
+.steps{display:flex;gap:6px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.st{flex:1;min-width:120px;padding:8px 12px;border-radius:10px;background:var(--bg);color:var(--quiet);font-size:14.5px;font-weight:700}
+.st small{display:block;font-weight:400;font-size:12.5px}
+.st.now{background:var(--accent);color:#fff} .st.now small{color:#ffe9e1}
+.st.done{background:var(--good-bg);color:var(--good)}
+main{max-width:1080px;margin:0 auto;padding:22px 24px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:20px;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 4px;font-size:21px} .lead{color:var(--quiet);margin:0 0 14px;font-size:15.5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font:inherit;font-size:14.5px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{border-color:var(--accent);background:var(--accent-bg)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{font-size:13.5px;font-weight:700;color:var(--quiet);display:block;margin-bottom:3px}
+.form input,.form textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fcfcfb}
+.form textarea{min-height:64px;resize:vertical} .full{grid-column:1/-1}
+@media(max-width:760px){.form{grid-template-columns:1fr}}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:11px 22px;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.running{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15.5px}
+.spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.lib{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;transition:all .4s;background:#fff}
+.lib .t{font-weight:700;font-size:14.5px} .lib .t b{color:var(--quiet);margin-right:6px}
+.lib .e{color:var(--quiet);margin-top:3px} .lib .f{margin-top:5px;font-size:12.5px;color:var(--blue)}
+.grid.scan .lib{animation:scan 1.6s infinite}
+@keyframes scan{50%{border-color:#c9c7bf;background:#fafaf8}}
+.lib.dim{opacity:.3} .lib.pick{border:2.5px solid var(--accent);background:var(--accent-bg);opacity:1;transform:scale(1.02)}
+.crit{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:14px 0;font-size:15.5px}
+.crit .k{font-weight:700} .ok{color:var(--good)} .no{color:var(--warn)}
+.panel{border-radius:12px;padding:14px 16px;margin:12px 0}
+.panel.warn{background:var(--warn-bg);border:1.5px solid var(--warn)} .panel.good{background:var(--good-bg);border:1.5px solid var(--good)}
+.panel b.t{display:block;font-size:16.5px;margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:760px){.two{grid-template-columns:1fr}}
+.sub{border:1px solid var(--line);border-radius:12px;padding:12px 14px} .lbl{font-size:12.5px;font-weight:700;color:var(--quiet)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.scene{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-size:14.5px;line-height:1.6}
+.scene .h{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}
+.scene .n{background:var(--ink);color:#fff;border-radius:6px;padding:0 8px;font-weight:700;font-size:13px}
+.scene .p{font-weight:700} .scene .tm{margin-left:auto;color:var(--quiet);font-size:12.5px}
+.scene .x{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.scene.open .x{-webkit-line-clamp:unset}
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.vd{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pill{display:inline-block;font-weight:800;font-size:22px;border-radius:12px;padding:2px 16px;margin-right:8px}
+.pill.P{background:var(--good-bg);color:var(--good)} .pill.NP{background:var(--bad-bg);color:var(--bad)}
+.note{font-size:13.5px;color:var(--quiet)} details summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:700}
+pre{white-space:pre-wrap;font-size:12.5px;background:var(--bg);padding:10px;border-radius:8px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:12px 14px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>광고 기획 에이전트 · 라이브 데모</h1>
+  <p>광고 브리프를 넣으면 AI가 ① 미리 써 둔 일상 이야기 중 하나를 고르고 ② 광고 장면을 쓰고 ③ 다른 AI가 평가합니다</p></div>
+  <div class="live"><span class="dot"></span>지금 실제로 실행합니다 · 모델
+    <select id="model"><option value="claude">Claude</option><option value="gpt">GPT</option></select></div>
+</header>
+<div class="steps" id="steps">
+  <div class="st now" data-s="1">① 브리프<small>무엇을 광고할지</small></div>
+  <div class="st" data-s="2">② 이야기 고르기<small>12편 중 하나</small></div>
+  <div class="st" data-s="3">③ 사람 확인<small>AI가 경고하면</small></div>
+  <div class="st" data-s="4">④ 광고안 쓰기<small>장면 단위</small></div>
+  <div class="st" data-s="5">⑤ 평가<small>장면만 보고 P/NP</small></div>
+</div>
+<main>
+  <section class="card" id="c1">
+    <h2>① 어떤 광고를 만들까요?</h2>
+    <p class="lead">제품과 광고 목적을 적습니다. 실험에 쓰지 않은 새 제품도 됩니다. 아래 예시를 눌러 채우거나 직접 써 보세요.</p>
+    <div class="chips" id="presets"></div>
+    <div class="form">
+      <div><label>제품 이름 (가상 브랜드)</label><input id="f_name"></div>
+      <div><label>누구에게 (관객)</label><input id="f_aud"></div>
+      <div class="full"><label>제품 설명 (확인된 사실만)</label><textarea id="f_desc"></textarea></div>
+      <div class="full"><label>광고 목적 (무엇으로 기억되면 좋은가)</label><textarea id="f_goal"></textarea></div>
+      <div><label>꼭 넣을 장면</label><input id="f_must"></div>
+      <div><label>넣지 말 것</label><input id="f_mustnot"></div>
+    </div>
+    <div class="row"><button class="btn" id="go">AI에게 맡기기 ▶</button><span class="note">극 고르기 약 30초 → 광고안 약 2분 → 평가 약 15초</span></div>
+  </section>
+  <div id="out"></div>
+  <p class="note">1·2단(일상 이야기 12편과 틀 씌운 판)은 원래 설계대로 브리프가 오기 전에 미리 만들어 둔 것입니다(본 실험 run 07, Claude).
+  실행 기록은 <code id="runpath">demo/live/runs/</code>에 남습니다. 인터넷이 안 될 때: <a href="/replay">기록 재생 화면</a></p>
+</main>
+<script>
+const $ = s => document.querySelector(s), out = $('#out');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PRESETS = [
+  {label:'한밤면 (컵라면)', name:'한밤면', aud:'20~30대 직장인·알바생', desc:'편의점 컵라면. 뜨거운 물을 붓고 3분 기다리면 먹을 수 있다.', goal:'늦게 끝난 날, 3분 기다리는 동안 숨 돌리는 한 그릇으로 기억된다. 편의점에서 집어 들고 싶어진다.', must:'물을 붓고 3분 기다리는 장면', mustnot:'입력에 없는 맛·성분·영양 정보, 실제 편의점 이름'},
+  {label:'톡시원 (탄산수)', name:'톡시원', aud:'20~30대 직장인·대학생', desc:'500ml 무가당 탄산수. 편의점 판매.', goal:'답답한 순간에 뚜껑을 따는 한 모금으로 기억된다. 편의점에서 집어 들고 싶어진다.', must:'뚜껑을 따는 순간', mustnot:'입력에 없는 효능·성분·수치, 경쟁 제품, 실제 편의점 이름'},
+  {label:'직접 쓰기', name:'', aud:'', desc:'', goal:'', must:'', mustnot:''}];
+PRESETS.forEach((p, i) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.label;
+  b.onclick = () => { document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    for (const k of ['name','aud','desc','goal','must','mustnot']) $('#f_' + k).value = p[k]; }; $('#presets').appendChild(b); });
+document.querySelector('.chip').click();
+let LIB = []; fetch('/library.json').then(r => r.json()).then(j => LIB = j);
+let S = {};
+function stepTo(n) { document.querySelectorAll('.st').forEach(e => { const s = +e.dataset.s; e.className = 'st' + (s < n ? ' done' : s === n ? ' now' : ''); }); }
+function brief() {
+  const v = k => $('#f_' + k).value.trim();
+  return `# ${v('name')}\n- 광고 목적: ${v('goal')}\n- 제품: ${v('name')}(가상). ${v('desc')} 가상 브랜드.\n- 방향성: 담백하고 조금 짠하되 웃음 있게 / 3~4분 스케치 / 유튜브 / ${v('aud')} / 넣을 것: ${v('must')} / 넣지 말 것: ${v('mustnot')}`;
+}
+function card(id, html) { let c = document.getElementById(id); if (!c) { c = document.createElement('section'); c.className = 'card'; c.id = id; out.appendChild(c); }
+  c.innerHTML = html; c.scrollIntoView({behavior:'smooth', block:'start'}); return c; }
+async function job(body, onTick) {
+  const r = await (await fetch('/api/start', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})).json();
+  S.rundir = r.rundir;
+  return new Promise((res, rej) => { const t = setInterval(async () => {
+    const j = await (await fetch('/api/job/' + r.job)).json(); onTick && onTick(j.elapsed); $('#runpath').textContent = j.run + '/';
+    if (j.status === 'done') { clearInterval(t); res(j); } if (j.status === 'error') { clearInterval(t); rej(new Error(j.error)); } }, 700); });
+}
+const running = (msg) => `<div class="running"><div class="spin"></div><div>${msg}</div><div class="timer" id="tm">0초</div></div>`;
+const tick = s => { const e = $('#tm'); if (e) e.textContent = Math.round(s) + '초'; };
+const modelName = () => $('#model').value === 'gpt' ? 'GPT' : 'Claude';
+
+$('#go').onclick = async () => {
+  if (!$('#f_name').value.trim() || !$('#f_goal').value.trim()) { alert('제품 이름과 광고 목적은 꼭 적어 주세요'); return; }
+  $('#go').disabled = true; $('#model').disabled = true; out.innerHTML = ''; S = {model: $('#model').value, brief: brief()}; stepTo(2);
+  const libHtml = `<div class="grid scan" id="lib">${LIB.map(l => `<div class="lib" data-x="${l.x}"><div class="t"><b>${l.x}</b>${esc(l.s1)}</div><div class="e">${esc(l.end.split('. ')[0])}.</div><div class="f">틀: ${esc(l.frame)}</div></div>`).join('')}</div>`;
+  card('c2', `<h2>② 미리 써 둔 일상 이야기 12편 중 하나를 고릅니다</h2>
+    <p class="lead">${modelName()}가 브리프를 읽고 세 가지를 따집니다: 관객이 겪는 상황인가, 제품이 자연스럽게 들어갈 자리가 있나, 이야기의 결말이 광고 목적과 같은 방향인가.</p>
+    <div id="selrun">${running(modelName() + '가 이야기 목록을 읽고 후보의 원문을 비교하는 중…')}</div>${libHtml}<div id="selres"></div>`);
+  try {
+    const j = await job({step:'select', model:S.model, brief:S.brief}, tick);
+    S.sel = j.result.sel; S.brief_file = j.result.brief_file; S.cmd_sel = j.result.cmd;
+    showSelection(j.elapsed);
+  } catch (e) { fail('c2', e); }
+};
+function showSelection(sec) {
+  const sel = S.sel, l = LIB.find(x => x.x === sel.letter) || {};
+  $('#lib').classList.remove('scan'); document.querySelectorAll('#lib .lib').forEach(e => e.classList.add(e.dataset.x === sel.letter ? 'pick' : 'dim'));
+  $('#selrun').innerHTML = `<p class="note">${Math.round(sec)}초 걸림</p>`;
+  const none = /^없음/.test(sel.unmet.trim());
+  $('#selres').innerHTML = `<h3 style="margin:16px 0 0">고른 이야기: ${sel.letter} 「${esc(l.s1)}」 → 틀 씌운 판 「${esc(l.s2)}」</h3>
+    <div class="crit"><div class="k">관객 상황</div><div>${esc(sel.audience)}</div><div class="k">제품 자리</div><div>${esc(sel.product)}</div>
+    <div class="k">결말 방향</div><div>${esc(sel.ending)}</div><div class="k">제품이 놓일 곳</div><div>${esc(sel.product_spot)}</div></div>
+    <details><summary>떨어뜨린 후보</summary><ul>${(sel.dropped||[]).map(d => `<li><b>${esc(d.letter)}</b> ${esc(d.why)}</li>`).join('')}</ul></details>`;
+  stepTo(3);
+  if (none) {
+    card('c3', `<h2>③ 사람 확인</h2><div class="panel good"><b class="t">AI가 세 기준을 모두 채웠다고 적었습니다</b>${sel.unmet.replace(/^없음[\s.—:-]*/, '').trim() ? 'AI가 덧붙인 말: ' + esc(sel.unmet.replace(/^없음[\s.—:-]*/, '').trim()) + '<br>' : ''}경고가 없으니 바로 광고안을 씁니다.</div>
+      <div class="row"><button class="btn" id="next">광고안 쓰기 ▶</button></div>`);
+  } else {
+    card('c3', `<h2>③ 사람 확인: AI가 스스로 경고를 적었습니다</h2>
+      <div class="panel warn"><b class="t">못 채운 기준: ${esc(sel.unmet)}</b>
+      우리 실험에서 문제는 대부분 이 단계에서 미리 보였습니다. 그래서 이런 경고가 나오면 사람이 보고 진행할지 정하도록 설계했습니다.</div>
+      <div class="row"><button class="btn" id="next">확인했어요, 진행 ▶</button><button class="btn sec" id="back">브리프 고치기</button></div>`);
+    $('#back').onclick = () => { $('#go').disabled = false; $('#model').disabled = false; stepTo(1); $('#c1').scrollIntoView({behavior:'smooth'}); };
+  }
+  $('#next').onclick = writeAd;
+}
+async function writeAd() {
+  $('#next').disabled = true; const b = $('#back'); if (b) b.disabled = true; stepTo(4);
+  const sel = S.sel, l = LIB.find(x => x.x === sel.letter) || {};
+  card('c4', `<h2>④ 고른 이야기에 광고를 입힙니다</h2>
+    <p class="lead">${modelName()}가 틀 씌운 판을 바탕으로, 제품이 이야기 안에서 자연스럽게 쓰이도록 장면을 다시 씁니다. 평균 2분쯤 걸립니다.</p>
+    <div id="adrun">${running(modelName() + '가 광고 장면을 쓰는 중…')}</div>
+    <div class="two"><div class="sub"><div class="lbl">1단 · 원래의 일상 이야기</div><b>「${esc(l.s1)}」</b><p style="margin:4px 0 0">${esc(l.end)}</p></div>
+    <div class="sub"><div class="lbl">2단 · 씌운 틀</div><b>「${esc(l.s2)}」</b><p style="margin:4px 0 0">${esc(l.frame)}</p></div></div>
+    <div id="adres"></div>`);
+  try {
+    const j = await job({step:'ad', model:S.model, sel:S.sel, brief_file:S.brief_file, rundir:S.rundir}, tick);
+    const a = j.result; S.cmd_ad = a.cmd;
+    $('#adrun').innerHTML = `<p class="note">${Math.round(j.elapsed)}초 걸림</p>`;
+    $('#adres').innerHTML = `<h3 style="margin:18px 0 4px">광고안: ${esc(a.title)}</h3><p style="margin:0">${esc(a.concept)}</p>
+      <div class="board">${a.scenes.map(s => `<div class="scene"><div class="h"><span class="n">${esc(s.n)}</span><span class="p">${esc(s.place)}</span><span class="tm">${esc(s.time)}</span></div><div class="x">${esc(s.text)}</div></div>`).join('')}</div>
+      <p class="note">장면을 누르면 전체가 펼쳐집니다</p><div class="row"><button class="btn" id="judge">평가하기 ▶</button></div>`;
+    document.querySelectorAll('.scene').forEach(e => e.onclick = () => e.classList.toggle('open'));
+    $('#judge').onclick = judge;
+  } catch (e) { fail('c4', e); }
+}
+async function judge() {
+  $('#judge').disabled = true; stepTo(5);
+  card('c5', `<h2>⑤ 다른 AI가 장면 글만 보고 평가합니다</h2>
+    <p class="lead">판정 AI는 브리프도, 어떤 AI가 만들었는지도 모릅니다. 질문은 하나: 이야기를 따라갈 수 있고, 무엇을 광고하는지 알겠고, 억지스러운 데가 없으면 P.</p>
+    <div class="verdicts"><div class="vd" id="v_claude">${running('Claude 판정 중…').replace('id="tm"','id="tm_c"')}</div><div class="vd" id="v_gpt">${running('GPT 판정 중…').replace('id="tm"','id="tm_g"')}</div></div>
+    <div class="panel good" style="background:#f2f6fd;border-color:#9db8e6;margin-top:16px"><b class="t">그래도 마지막 판단은 사람이 합니다</b>
+    본 실험에서 판정 AI는 사람과 24편 중 15~16편만 같은 판정을 냈고, 두 판정 AI끼리는 11편만 같았습니다.</div>
+    <details><summary>실제 실행한 명령과 기록</summary><pre id="cmds"></pre></details>`);
+  const one = async (m, el, tm) => { try {
+      const j = await job({step:'judge', judge_model:m, rundir:S.rundir}, s => { const e = document.getElementById(tm); if (e) e.textContent = Math.round(s) + '초'; });
+      const r = j.result; document.getElementById(el).innerHTML = `<div class="lbl">${m === 'gpt' ? 'GPT' : 'Claude'} 판정 · ${Math.round(j.elapsed)}초</div><div style="margin:6px 0"><span class="pill ${r.verdict}">${r.verdict}</span></div><div>${esc(r.reason)}</div>`;
+      return r.cmd; } catch (e) { document.getElementById(el).innerHTML = `<div class="err">${esc(e.message)}</div>`; } };
+  const [c1, c2] = await Promise.all([one('claude', 'v_claude', 'tm_c'), one('gpt', 'v_gpt', 'tm_g')]);
+  $('#cmds').textContent = `기록 폴더: ${$('#runpath').textContent}\n이야기 고르기: ${S.cmd_sel}\n광고안: ${S.cmd_ad}\n판정: ${c1 || '-'} / ${c2 || '-'}`;
+  $('#go').disabled = false; $('#model').disabled = false;
+}
+function fail(id, e) { const c = document.getElementById(id); c.insertAdjacentHTML('beforeend', `<div class="err">실행이 멈췄습니다: ${esc(e.message)}<br>다시 시도하거나, 아래의 기록 재생 화면을 쓰세요.</div>`);
+  const r = c.querySelector('.running'); if (r) r.remove(); $('#go').disabled = false; $('#model').disabled = false; }
+</script>
+</body>
+</html>
