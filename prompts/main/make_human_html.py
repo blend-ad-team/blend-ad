@@ -1,5 +1,6 @@
 """5단 평가지 HTML: runs/07_eval/human/평가자N.md → runs/07_eval/human/html/평가자N.html
-Usage: python3 make_human_html.py <repo_root>
+Usage: python3 make_human_html.py <repo_root> [human_dir] [tag]
+  human_dir 기본 runs/07_eval/human, tag(번외 등)는 저장 키와 답 파일 이름에 붙는다 — 이전 평가지 답과 섞이지 않게.
 내용(안내·질문·장면)은 md 평가지와 같다. 대응표는 넣지 않는다.
 평가자가 P/NP를 누르고 NP면 이유를 적는다. 답은 브라우저에 자동 저장된다.
 '답 저장'을 누르면 답이 박힌 HTML(평가자N_답.html)이 내려받아진다 → 그 파일을 돌려받아 읽는다.
@@ -7,7 +8,8 @@ Usage: python3 make_human_html.py <repo_root>
 """
 import os, re, sys, html, json
 root = sys.argv[1]
-hd = os.path.join(root, 'runs', '07_eval', 'human')
+hd = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.join(root, 'runs', '07_eval', 'human')
+TAG = sys.argv[3] if len(sys.argv) > 3 else ''
 od = os.path.join(hd, 'html'); os.makedirs(od, exist_ok=True)
 
 def inline(s):
@@ -45,7 +47,7 @@ textarea{width:100%;font:inherit;font-size:15px;margin-top:10px;padding:8px;bord
 '''
 
 JS = r'''
-const NAME = document.body.dataset.name, KEY = 'blend-human-' + NAME;
+const NAME = document.body.dataset.name, TAG = document.body.dataset.tag, KEY = 'blend-human-' + NAME + TAG;
 const CODES = [...document.querySelectorAll('.ad')].map(e => e.dataset.code);
 let A = {};
 try { A = JSON.parse(document.getElementById('answers').textContent) || {}; } catch (e) { A = {}; }
@@ -80,8 +82,8 @@ document.getElementById('save').onclick = () => {
   doc.querySelector('#answers').textContent = JSON.stringify(A);
   doc.querySelector('#plain').textContent = asText();
   const blob = new Blob(['<!DOCTYPE html>\n' + doc.outerHTML], { type: 'text/html' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAME + '_답.html'; a.click();
-  document.getElementById('msg').textContent = `${NAME}_답.html 파일이 내려받아졌어요. 이 파일을 보내 주세요.`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAME + (TAG ? '_' + TAG : '') + '_답.html'; a.click();
+  document.getElementById('msg').textContent = `${NAME}${TAG ? '_' + TAG : ''}_답.html 파일이 내려받아졌어요. 이 파일을 보내 주세요.`;
 };
 document.getElementById('copy').onclick = () => {
   navigator.clipboard.writeText(asText()).then(() => document.getElementById('msg').textContent = '답을 복사했어요.',
@@ -93,15 +95,15 @@ render();
 for name in ['평가자1', '평가자2']:
     t = open(os.path.join(hd, name + '.md'), encoding='utf-8').read()
     q = re.search(r'\*\*P / NP\*\*: (.+)', t).group(1)
-    ads = re.findall(r'^## (\d+)\. (H\d+)\n(.*?)(?=^---$|\Z)', t, re.S | re.M)
-    assert len(ads) == 12, (name, len(ads))
+    ads = re.findall(r'^## (\d+)\. ([A-Z]\d+)\n(.*?)(?=^---$|\Z)', t, re.S | re.M)
+    N = len(ads); assert N >= 1, name
     h = [f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-         f'<title>평가지 ({name})</title><style>{CSS}</style></head><body data-name="{name}"><main>',
-         '<div class="card">', f'<h1>평가지 ({name})</h1>',
-         '<p>아래는 유튜브 스케치 영상 12편의 장면 요약입니다. 의도나 배경은 알려드리지 않습니다. 한 편씩 읽고, 편마다 하나만 답해 주세요.</p>',
+         f'<title>평가지{" " + TAG if TAG else ""} ({name})</title><style>{CSS}</style></head><body data-name="{name}" data-tag="{TAG}"><main>',
+         '<div class="card">', f'<h1>평가지{" " + TAG if TAG else ""} ({name})</h1>',
+         f'<p>아래는 유튜브 스케치 영상 {N}편의 장면 요약입니다. 의도나 배경은 알려드리지 않습니다. 한 편씩 읽고, 편마다 하나만 답해 주세요.</p>',
          f'<div class="q"><b>P / NP</b>: {inline(q)}</div>',
          '<p>NP면 (1)(2)(3) 중 어디서 걸렸는지와 장면 번호를 한 줄로 적어 주세요. 앞 편으로 돌아가 답을 고치지 말아 주세요.</p>',
-         '<p>답은 이 브라우저에 자동으로 저장됩니다. 12편을 다 답하면 아래 <b>답 저장</b> 버튼으로 파일을 받아 보내 주세요.</p>',
+         f'<p>답은 이 브라우저에 자동으로 저장됩니다. {N}편을 다 답하면 아래 <b>답 저장</b> 버튼으로 파일을 받아 보내 주세요.</p>',
          '</div>']
     for i, code, body in ads:
         h += [f'<section class="card ad" data-code="{code}"><h2>{i}. {code}</h2>', body_html(body),
@@ -112,5 +114,5 @@ for name in ['평가자1', '평가자2']:
           '<script id="answers" type="application/json">{}</script>',
           '<script id="plain" type="text/plain"></script>',
           f'<script>{JS}</script></body></html>']
-    open(os.path.join(od, name + '.html'), 'w', encoding='utf-8').write('\n'.join(h))
+    open(os.path.join(od, name + (f'_{TAG}' if TAG else '') + '.html'), 'w', encoding='utf-8').write('\n'.join(h))
     print(name, len(ads), 'ads')
