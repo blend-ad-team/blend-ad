@@ -12,7 +12,7 @@
 ## 리뷰어 안내
 | 보고 싶은 것 | 위치 |
 |---|---|
-| 결과보고서 | [`docs/report.md`](docs/report.md) |
+| 결과보고서 | [`docs/report.pdf`](docs/report.pdf) (제출본, 9쪽) · [`docs/report.md`](docs/report.md) |
 | 문제 | 보고서 1~2장 |
 | AI 활용 | 보고서 3·5장, 스킬 [`skills/`](skills/), 프롬프트 [`prompts/`](prompts/) (보고서 부록에 위치표), 라이브 데모 [`demo/live/`](demo/live/) |
 | 검증 | 보고서 6·7장, 판정 비교 [`runs/07_eval/judges.md`](runs/07_eval/judges.md), 일치도 [`runs/07_eval/agreement.md`](runs/07_eval/agreement.md), 사람 답 [`runs/07_eval/human/answers/`](runs/07_eval/human/answers/), 문제 단계 [`docs/stage_attribution.md`](docs/stage_attribution.md) |
