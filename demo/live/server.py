@@ -1,7 +1,7 @@
 """라이브 데모 서버: 브라우저에서 브리프를 넣으면 3단(극 고르기 → 광고안)과 판정을 실제로 실행한다.
 Usage: python3 demo/live/server.py   → http://localhost:8765
 - 1·2단(라이브러리)은 run 07 Claude 결과를 쓴다(원래 설계도 브리프 전에 미리 만든다). setup_ws.py가 demo/live/ws를 만든다.
-- 모델: Claude(Claude Code CLI `claude -p`, 읽기 도구만) 또는 GPT(Codex CLI `codex exec`, 읽기 전용). API 키 없이 로그인된 계정으로 돈다.
+- 모델: Claude(Claude Code CLI `claude -p --model claude-opus-5-5`, 읽기 도구만) 또는 GPT(Codex CLI `codex exec`, 읽기 전용). API 키 없이 로그인된 계정으로 돈다.
 - 실행마다 입력·출력·로그를 demo/live/runs/<시각>/ 에 남긴다.
 """
 import http.server, json, os, re, subprocess, threading, time, uuid, html
@@ -26,7 +26,7 @@ def run_model(model, prompt, rundir, tag):
         p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=TIMEOUT)
         out = open(outf, encoding='utf-8').read() if os.path.exists(outf) else ''
     else:
-        cmd = ['claude', '-p', '--tools', 'Read', '--allowedTools', 'Read', '--strict-mcp-config',
+        cmd = ['claude', '-p', '--model', 'claude-opus-5-5', '--tools', 'Read', '--allowedTools', 'Read', '--strict-mcp-config',
                '--setting-sources', '', '--no-session-persistence', '--output-format', 'text']
         p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=TIMEOUT, cwd=WS)
         out = p.stdout

@@ -5,8 +5,32 @@
 ```
 1단 일상극 쓰기  →  2단 틀 덮어씌우기  →  [라이브러리]
                                               ↓
-                       브리프  →  3단 극 고르기(사람) → 광고안 쓰기  →  4단 시청자 에이전트 평가  →  인간 평가
+                       브리프  →  3단 극 고르기(못 채운 기준 기록) → 광고안 쓰기  →  판정 에이전트 평가  →  사람 평가
 ```
+시험 가동(01~05)에서는 사람이 중간에 극을 고르고 고쳤고, 본 실험(07)은 생성 중 사람 개입 없이 돌렸다.
+
+## 리뷰어 안내
+| 보고 싶은 것 | 위치 |
+|---|---|
+| 결과보고서 | [`docs/report.md`](docs/report.md) |
+| 문제 | 보고서 1~2장 |
+| AI 활용 | 보고서 3·5장, 스킬 [`skills/`](skills/), 프롬프트 [`prompts/`](prompts/) (보고서 부록에 위치표), 라이브 데모 [`demo/live/`](demo/live/) |
+| 검증 | 보고서 6·7장, 판정 비교 [`runs/07_eval/judges.md`](runs/07_eval/judges.md), 일치도 [`runs/07_eval/agreement.md`](runs/07_eval/agreement.md), 사람 답 [`runs/07_eval/human/answers/`](runs/07_eval/human/answers/), 문제 단계 [`docs/stage_attribution.md`](docs/stage_attribution.md) |
+| 개선 | 보고서 4·8장, 문제 → 원인 → 고친 것 → 결과 [`docs/improvements.md`](docs/improvements.md), 번외 실험 [`runs/extra_m_claude/`](runs/extra_m_claude/) |
+| 판단 기록 | [`runs/07_decisions.md`](runs/07_decisions.md), [`runs/06_main/decisions.md`](runs/06_main/decisions.md)(폐기 이유), [`runs/05_main/decisions.md`](runs/05_main/decisions.md)(파일럿) |
+
+### 쓴 모델
+| 역할 | 모델 | 실행 방식 |
+|---|---|---|
+| Claude 생성·판정 | claude-opus-5-5 | Claude Code 서브에이전트 |
+| GPT 생성·판정 | gpt-6-astra (reasoning effort medium) | Codex CLI 0.168.0 |
+| Gemini 판정 (3편에서 중단) | gemini-3.8-flash | Gemini CLI, API 키 |
+
+### 라이브 데모 실행
+새 브리프를 넣으면 3단(극 고르기 → 광고안)과 판정을 실제로 실행한다. 1·2단 라이브러리는 본 실험 결과를 쓴다.
+1. 필요한 것: macOS, Python 3, 로그인된 [Claude Code](https://claude.com/claude-code) CLI (`claude`). GPT를 쓰려면 Codex CLI (`codex`)도 로그인.
+2. `demo/live/start.command`를 더블클릭하거나, 저장소 위치에서 `python3 demo/live/setup_ws.py . && python3 demo/live/server.py` 실행 후 http://localhost:8765 접속.
+3. 인터넷이나 CLI 없이 볼 때: [`demo/index.html`](demo/index.html) (본 실험 기록 재생).
 
 ## 폴더
 | 위치 | 내용 |

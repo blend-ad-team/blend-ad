@@ -55,6 +55,10 @@
 | 사람 평가 | 이 실험을 모르는 평가자 2명 | 같은 장면 칸. 같은 이야기의 두 판을 한 사람이 둘 다 보지 않게 나눔 |
 | 일치도 | — | 광고안마다 에이전트 판정과 사람 판정이 같은지 셈 |
 
+### 만드는 과정에서의 AI 활용
+
+스킬 세 개, 실행 지시문, 평가 도구(무작위 코드 배정, 평가지 HTML, 집계 스크립트), 라이브 데모는 Claude Code(claude-opus-5-5)와 대화하며 만들었다. 사람은 결과를 읽고 문제를 짚었고(4장), 실험 설계를 정했다. 파일럿 결과를 본 실험으로 쓰지 않기로 한 것, 본 실험 첫 시도(run 06)를 폐기한 것, 판정 에이전트를 수정 루프에 넣지 않기로 한 것이 그런 결정이다. 각 결정과 이유는 저장소의 runs/05\_main/decisions.md, runs/06\_main/decisions.md, runs/07\_decisions.md에 남겼다.
+
 ## 4. 시험 가동과 개선
 
 본 실험 전에 다섯 번 시험 가동했다(01\~05). 매번 사람이 결과를 읽고 문제를 짚었고, 원인을 찾아 스킬 문장을 고쳤다. 고친 스킬의 이전 버전은 모두 저장소에 남겼다.
@@ -215,3 +219,49 @@ Claude가 만든 정산 앱 광고 「정산 더비 — 말 대신 링크」는 
 띱 영상 7편에서 뽑은 스킬 세 개로, 사람 개입 없이 광고 기획안 24편을 만들었다. 사람은 그중 11편을 통과시켰고, 판정자가 모두 통과시킨 광고안도 나왔다. 통과하지 못한 광고안의 문제는 대부분 일상극, 틀, 광고화 중 한 단계로 거슬러 올라갈 수 있었다. 단계를 나눈 설계 덕분에 사람이 확인할 지점을 세 곳으로 좁힐 수 있다. 판정 에이전트는 사람과 맞는 정도가 낮고 판정자마다 크게 달라서, 아직 그 자리를 대신할 수 없다. 다음 단계는 세 확인 지점을 넣어 다시 돌려 보고, 판정자가 사람과 맞는 정도를 높이는 것이다.
 
 광고안의 장면 단위 기술은 장면별 이미지·영상 생성 프롬프트로 이어 쓸 수 있다. 발표의 장면 이미지 3장은 이렇게 손으로 만든 콘티 예시이고, 라이브 데모에는 장면별 프롬프트를 뽑는 부가 기능을 붙였다. 이 단계는 파이프라인 본체에 넣지 않았고 평가도 하지 않았다. 장면 사이에 인물을 똑같이 유지하는 일과 틀의 종류에 맞게 그리는 일이 남은 과제다.
+
+## 부록. 실제로 사용한 프롬프트
+
+모든 프롬프트와 스킬은 GitHub 저장소에 있다. 아래는 핵심 두 개의 전문이다. 중괄호 칸({WS}, {BUNDLE} 등)은 실행할 때 채웠다.
+
+### 판정 질문 (prompts/judge\_pnp.md)
+
+판정 에이전트와 사람 평가자가 같은 문장을 받았다. 사람 평가지의 P/NP 문장은 이와 같고, 앞뒤 안내 문장만 평가지에 맞게 고쳤다. 원문 끝의 출력 형식 칸을 감싼 코드 표시는 여기서 생략했다.
+
+```text
+# P/NP 판정 (에이전트와 사람이 똑같이 씀)
+
+아래는 어떤 유튜브 스케치 영상의 장면 요약입니다. 의도나 배경은 알려드리지 않습니다. (에이전트: 도구는 파일 읽기만, 장면 파일: {SCENES})
+
+읽고 하나만 답하세요.
+
+**P / NP**: 이 장면대로 만든 영상을 유튜브에서 봤다고 할 때, (1) 무슨 이야기인지 따라갈 수 있고, (2) 무엇을 광고하는지 알겠고, (3) 억지스럽거나 "이 사람 왜 이래?" 싶은 데가 없으면 **P**. 셋 중 하나라도 아니면 **NP**.
+
+출력 형식 (이것만):
+판정: P 또는 NP
+이유: 한 줄 (NP면 (1)(2)(3) 중 어디서 걸렸는지와 장면 번호)
+```
+
+### 1단 일상극 지시문 (prompts/main/stage1.md)
+
+```text
+You are writing one Korean everyday-life sketch (일상극) for a research pipeline.
+
+1. Read the skill file {WS}/skills/stage1_sketch/SKILL.md and follow it exactly (all instructions, the excluded-topic list, and the output format, including the 결말 한 줄 as three short sentences + "(그 이유가 보이는 장면: N장)").
+2. 소재 묶음 for you: **{BUNDLE}**. Pick ONE concrete situation in this area that fits the skill's 결.
+3. Read no file other than the skill file. There is no ad brief; do not add brands, products, or any 틀/parody.
+4. Write in Korean. Save the sketch to {WS}/library/S1_{X}.md (create the file; do not touch other files).
+5. Reply with only: the file path, the title, and the 결말 한 줄 text.
+```
+
+### 그 밖의 프롬프트 위치
+
+| 단계 | 파일 |
+| --- | --- |
+| 영상 선별·레코드 작성 | prompts/video\_screening.md, prompts/video\_record.md |
+| 1단 일상극 | skills/stage1\_sketch/SKILL.md, prompts/main/stage1.md |
+| 2단 틀 씌우기 | skills/stage2\_overlay/SKILL.md, prompts/main/stage2.md |
+| 3단 극 고르기·광고안 | skills/stage3\_ad/SKILL.md, prompts/main/stage3\_select.md, prompts/main/stage3\_ad.md |
+| 틀 없는 비교판 | prompts/main/stage3\_control.md |
+| 번외 M | prompts/extra\_m/ |
+| 라이브 데모 | demo/live/prompts/ |
