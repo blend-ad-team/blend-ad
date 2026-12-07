@@ -140,7 +140,7 @@ const bullets = (items, o = {}) => items.map((t, i) => ({ text: t, options: Obje
 // 8. 본 실험 설정
 { const s = pres.addSlide({ masterName: 'LIGHT' });
   title(s, '본 실험: 사람 개입 없이 두 모델이 광고안 24편을 만들었다');
-  [['2', '모델', 'Claude · GPT\n같은 스킬, 같은 지시문'], ['6', '브리프', '캔커피 · 도시락 · 정산 앱\n치킨 · 선크림 · 분리배출'],
+  [['2', '모델', 'claude-opus-5-5\ngpt-6-astra\n같은 스킬, 같은 지시문'], ['6', '브리프', '캔커피 · 도시락 · 정산 앱\n치킨 · 선크림 · 분리배출'],
    ['24', '광고안', '틀 있음 12 + 틀 없음 12\n(틀만 벗긴 비교판)'], ['2+2', '평가', '판정 에이전트 2종\n실험을 모르는 사람 2명']].forEach(([n, l, d], i) => {
     const x = 0.5 + i * 2.3;
     T(s, n, { x, y: 1.5, w: 2.1, h: 0.95, fontSize: 44, bold: true, color: K.accent });
