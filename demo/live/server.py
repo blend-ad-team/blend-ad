@@ -15,7 +15,7 @@ TIMEOUT = 600
 def tpl(name, **kw):
     t = open(os.path.join(HERE, 'prompts', name), encoding='utf-8').read()
     for k, v in kw.items(): t = t.replace('{' + k + '}', v)
-    assert not re.search(r'\{(WS|BRIEF|X|SELECTION|SCENES)\}', t), name
+    assert not re.search(r'\{(WS|BRIEF|X|SELECTION|SCENES|AD)\}', t), name
     return t
 
 def run_model(model, prompt, rundir, tag):
@@ -81,7 +81,17 @@ def do_judge(job):
     v = re.search(r'판정:\s*(NP|P)', out); r = re.search(r'이유:\s*(.+)', out)
     return {'verdict': v.group(1) if v else '?', 'reason': (r.group(1) if r else out[:300]).replace('```', '').strip(), 'cmd': cmd, 'model': a['judge_model']}
 
-STEPS = {'select': do_select, 'ad': do_ad, 'judge': do_judge}
+def do_storyboard(job):
+    # 부가 기능(파이프라인 밖, 평가하지 않음): 광고안 장면마다 제미나이용 이미지 프롬프트
+    a = job['args']; rundir = job['rundir']
+    adf = os.path.join(WS, 'story_' + os.path.basename(rundir) + '.md')
+    open(adf, 'w', encoding='utf-8').write(open(os.path.join(rundir, 'ad.md'), encoding='utf-8').read())
+    out, cmd = run_model(a['model'], tpl('storyboard.md', WS=WS, AD=adf, X=a['x']), rundir, 'storyboard')
+    sb = json.loads(re.search(r'\{.*\}', out, re.S).group(0))
+    json.dump(sb, open(os.path.join(rundir, 'storyboard.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return {'sb': sb, 'cmd': cmd}
+
+STEPS = {'select': do_select, 'ad': do_ad, 'judge': do_judge, 'storyboard': do_storyboard}
 
 def worker(jid):
     job = JOBS[jid]
