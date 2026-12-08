@@ -238,7 +238,7 @@ function wire() {
 }
 function start() {
   if (!D.cases[tab]) return toast('이 데모는 B3·B4 기록만 재생합니다');
-  if (!pasted) return toast('먼저 브리프를 붙여넣어 주세요');
+  if (!pasted && !FIELDS.every(([k]) => $('f_' + k) && $('f_' + k).value.trim())) return toast('먼저 브리프를 넣어 주세요');
   C = D.cases[tab]; build(); go(1);
 }
 function show(s) { $('main').innerHTML = `<div class="slide">${s.html()}</div>`; wire(); }
