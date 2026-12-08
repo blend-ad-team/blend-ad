@@ -173,10 +173,7 @@ function build() {
       <div style="font-size:16px;font-weight:700;color:${c.unmet === '없음' ? '#2e7d4f' : '#b07800'}">못 채운 기준: ${esc(c.unmet)}</div></div>` },
   { step:4, run:{ title:'② 광고안 쓰기', lines:L.ad }, html:() => `<div class="doc"><div class="bar2">📄 ${esc(c.ad_file)} <span>· ${esc(c.model)}가 쓴 원문 그대로</span><span style="margin-left:auto;display:flex;gap:6px">${[['전체컨셉','전체 컨셉'],['장면단위기술','장면'],['광고필드','광고 필드'],['사실창작구분표','사실/창작 구분']].map(([a, l]) => `<button class="jump" data-a="h_${a}">${l}</button>`).join('')}</span><button id="dl" style="margin-left:6px">⬇ .md 내려받기</button></div>
     <div class="body">${c.ad_html}</div></div>` }];
-  if (c.board) S.push({ step:5, html:() => `<span class="tag" style="background:#888">참고 자료</span><h2>콘티: 발표용으로 줄여 그린 것</h2>
-    <div class="grid6">${c.board.map((b, i) => `<div class="c" data-i="${i}"><div class="im" style="${b[0] ? `background-image:url(${b[0]})` : ''}">${b[0] ? '' : '나눠페이'}</div><div class="t"><b>${i + 1}</b>${esc(b[1])}</div></div>`).join('')}</div>
-    <div class="note" style="margin-top:12px">실제 광고안(8장면, 0 : 1 자책골)을 발표용으로 줄여 각색한 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div>` });
-  S.push({ step:6, html:() => `<span class="tag s3">③ 검증</span><h2>사람 평가: 장면 글만 읽고 판정</h2>
+  S.push({ step:5, html:() => `<span class="tag s3">③ 검증</span><h2>사람 평가: 장면 글만 읽고 판정</h2>
     <div class="row"><div class="card">
       <ul class="qs"><li><label><input type="checkbox" class="q">(1) 무슨 이야기인지 따라갈 수 있다</label></li>
         <li><label><input type="checkbox" class="q">(2) 무엇을 광고하는지 알겠다</label></li>
@@ -187,19 +184,22 @@ function build() {
         <button id="rec" style="font-size:13px">실험 기록 불러오기 (${esc(c.human.who)})</button>
         <button class="primary go" id="submit">제출하고 AI 판정과 비교 →</button></div>
     </div></div>` });
-  S.push({ step:6, run:{ title:'③ 검증', lines:L.judge }, html:() => {
+  S.push({ step:5, run:{ title:'③ 검증', lines:L.judge }, html:() => {
     const h = hv || { v:'?', c:'' }, rec = h.v === c.human.v && h.c === c.human.c;
     const card = (t, v, body, who) => `<div class="card"><h3>${t}</h3><div class="verdict ${v === 'NP' ? 'np' : ''}">${v}</div><div style="font-size:16px;line-height:1.6">${esc(body) || '<span class="muted">(의견 없음)</span>'}</div>${who ? `<div class="who">${who}</div>` : ''}</div>`;
     return `<span class="tag s3">③ 검증</span><h2>사람 평가와 AI 판정을 나란히</h2>
     <div class="row">${card('사람 평가자', h.v, h.c, rec ? '실험 기록 · ' + esc(c.human.who) : '방금 입력')}
       ${card('Claude 판정자', 'P', c.judge_claude, '실험 기록')}${card('GPT 판정자', 'P', c.judge_gpt, '실험 기록')}</div>
     <div class="note" style="margin-top:16px;font-size:15px">판정 질문: (1) 따라갈 수 있나 (2) 무엇을 광고하는지 아나 (3) 억지스럽지 않나 → 셋 다 되면 P · 판정자는 누가 만들었는지, 브리프, 컨셉 유무를 모른다</div>`; } });
+  if (c.board) S.push({ step:7, html:() => `<span class="tag" style="background:#888">참고 자료</span><h2>콘티: 발표용으로 줄여 그린 것</h2>
+    <div class="grid6">${c.board.map((b, i) => `<div class="c" data-i="${i}"><div class="im" style="${b[0] ? `background-image:url(${b[0]})` : ''}">${b[0] ? '' : '나눠페이'}</div><div class="t"><b>${i + 1}</b>${esc(b[1])}</div></div>`).join('')}</div>
+    <div class="note" style="margin-top:12px">실제 광고안(8장면, 0 : 1 자책골)을 발표용으로 줄여 각색한 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div>` });
 }
 
 // ---------- 그리기 ----------
-const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 극 고르기','s2'], ['② 광고안 (.md)','s2'], ['참고: 콘티',''], ['③ 검증','s3']];
+const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 극 고르기','s2'], ['② 광고안 (.md)','s2'], ['③ 검증','s3'], ['', ''], ['참고: 콘티','']];
 function stepsBar(step) {
-  $('steps').innerHTML = STEPS.filter((x, k) => k !== 5 || !C || C.board).map(([t, c]) => [t, c, STEPS.findIndex(y => y[0] === t)])
+  $('steps').innerHTML = STEPS.filter((x, k) => x[0] && (k !== 7 || !C || C.board)).map(([t, c]) => [t, c, STEPS.findIndex(y => y[0] === t)])
     .map(([t, c, k]) => `<span class="${c} ${k === step ? 'on' : (k < step ? 'done' : '')}">${t}</span>`).join('');
   $('count').textContent = `${cur + 1} / ${S.length}`;
   $('badge').textContent = C ? `본 실험(run 07) 기록 재생 · ${C.model} (${C.tool})` : '본 실험(run 07) 기록 재생';

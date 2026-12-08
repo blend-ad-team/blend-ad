@@ -5,7 +5,7 @@ Usage: python3 prompts/demo/build_storyboard.py   → demo/storyboard/index.html
   둘 다 사람·Claude 판정자·GPT 판정자 셋 모두 P를 준 컨셉 있는 광고안이다(runs/07_eval).
 - 브리프, 일상극, 컨셉 극, 극 고르기, 광고안 원문, 판정 이유는 run 07 파일에서 그대로 읽는다.
 - 사람 평가는 화면에서 입력한다. '실험 기록 불러오기'를 누르면 실제 평가자 답이 들어간다.
-- 콘티(B3만)는 참고 자료. 실제 광고안(8장면, 0:1 자책골)을 발표용으로 줄여 각색한 것이고 그림은 제미나이로 그렸다. 실험·평가에는 쓰지 않았다.
+- 콘티(B3만)는 맨 끝의 참고 자료. 실제 광고안(8장면, 0:1 자책골)을 발표용으로 줄여 각색한 것이고 그림은 제미나이로 그렸다. 실험·평가에는 쓰지 않았다.
 """
 import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
