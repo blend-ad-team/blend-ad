@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라이브 데모 — 정산 더비</title>
+<style>
+  :root { --ink:#1d1d1f; --quiet:#6b6b6b; --line:#e2e2e2; --bg:#fafafa; --accent:#e4572e; --accentBg:#fce9e3; --good:#2e7d4f; --goodBg:#e3f2e8; --quote:#f3f1ec; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:18px; padding:14px 28px; border-bottom:1px solid var(--line); background:#fff; }
+  header .name { font-weight:800; font-size:17px; white-space:nowrap; }
+  .steps { display:flex; gap:6px; flex-wrap:wrap; }
+  .steps span { padding:6px 13px; border-radius:999px; font-size:14px; font-weight:700; color:var(--quiet); background:#f0f0f0; }
+  .steps span.on { color:#fff; background:var(--ink); }
+  .steps span.on.s2 { background:var(--accent); } .steps span.on.s3 { background:var(--good); }
+  .steps span.done { color:var(--ink); background:#e6e6e6; }
+  main { flex:1; display:flex; align-items:center; justify-content:center; padding:24px 40px; overflow:auto; }
+  .slide { width:min(1180px, 100%); animation:in .35s ease; }
+  @keyframes in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  h1 { font-size:46px; margin:0 0 10px; } h2 { font-size:32px; margin:0 0 22px; }
+  .sub { font-size:21px; color:var(--quiet); }
+  .row { display:flex; gap:20px; align-items:stretch; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 24px; flex:1; }
+  .card h3 { margin:0 0 10px; font-size:15px; color:var(--quiet); }
+  .big { font-size:24px; line-height:1.55; }
+  .mid { font-size:19px; line-height:1.6; }
+  .tag { display:inline-block; padding:5px 13px; border-radius:999px; font-size:14px; font-weight:800; color:#fff; background:var(--ink); margin-bottom:12px; }
+  .tag.s2 { background:var(--accent); } .tag.s3 { background:var(--good); }
+  .arrow { display:flex; align-items:center; font-size:34px; color:#b0b0b0; }
+  .quote { background:var(--quote); border-radius:12px; padding:14px 18px; font-size:19px; line-height:1.6; }
+  .hl { background:var(--accentBg); }
+  ul.check { list-style:none; padding:0; margin:0; } ul.check li { font-size:18px; line-height:1.55; margin:0 0 10px; padding-left:34px; position:relative; }
+  ul.check li:before { content:"✓"; position:absolute; left:0; top:-1px; width:24px; height:24px; border-radius:50%; background:var(--goodBg); color:var(--good); font-weight:800; text-align:center; line-height:24px; font-size:15px; }
+  ul.brief { padding-left:22px; margin:0; } ul.brief li { font-size:20px; line-height:1.6; margin-bottom:12px; }
+  .board { display:grid; grid-template-columns: 1fr; gap:14px; }
+  .frame { position:relative; border-radius:16px; overflow:hidden; background:#000; aspect-ratio:16/9; width:min(100%, calc(62vh * 16 / 9)); margin:0 auto; }
+  .frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  .lower { position:absolute; left:0; right:0; bottom:0; padding:14px 22px; background:linear-gradient(transparent, rgba(0,0,0,.82) 35%); color:#fff; font-size:22px; font-weight:700; }
+  .desc { font-size:20px; line-height:1.55; text-align:center; margin:4px auto 0; max-width:1000px; }
+  .note { font-size:13px; color:var(--quiet); text-align:center; }
+  .thumbs { display:flex; gap:8px; justify-content:center; }
+  .thumbs div { width:86px; height:48px; border-radius:6px; background:#ddd center/cover; opacity:.45; border:2px solid transparent; }
+  .thumbs div.on { opacity:1; border-color:var(--accent); }
+  .thumbs div.end { background:#111; }
+  .endcard { aspect-ratio:16/9; width:min(100%, calc(62vh * 16 / 9)); margin:0 auto; border-radius:16px; background:#111; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; }
+  .endcard .copy { font-size:46px; font-weight:800; text-align:center; line-height:1.35; }
+  .endcard .brand { display:flex; align-items:center; gap:12px; font-size:30px; font-weight:800; background:#ffe14d; color:#1d1d1f; padding:12px 26px; border-radius:999px; }
+  .endcard .coin { width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ffd84a, #e0a800); border:2px solid #b98b00; }
+  .endcard .score { font-size:16px; color:#aaa; letter-spacing:.08em; }
+  .verdict { font-size:34px; font-weight:800; color:var(--good); }
+  footer { display:flex; align-items:center; justify-content:space-between; padding:12px 28px; border-top:1px solid var(--line); background:#fff; }
+  button { font:inherit; font-size:16px; font-weight:700; padding:10px 20px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .count { color:var(--quiet); font-size:15px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:30px; }
+  .modal.open { display:flex; }
+  .modal .box { background:#fff; border-radius:16px; max-width:980px; max-height:88vh; overflow:auto; padding:28px 34px; }
+  .modal h3 { margin:0 0 6px; font-size:24px; } .modal p { font-size:16px; line-height:1.7; margin:0 0 14px; }
+  .modal .n { font-weight:800; color:var(--accent); margin-right:6px; }
+</style>
+</head>
+<body>
+<header><div class="name">라이브 데모</div><div class="steps" id="steps"></div></header>
+<main id="main"></main>
+<footer>
+  <button id="prev">← 이전</button>
+  <span class="count" id="count"></span>
+  <span><button id="orig">실제 광고안 원문 보기</button> <button id="next" class="primary">다음 →</button></span>
+</footer>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script>
+const D = /*DATA*/null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 광고 넣기','s2'], ['콘티','s2'], ['③ 검증','s3']];
+const S = [];
+S.push({ step:-1, html:`<h1>「정산 더비」</h1><div class="sub">브리프 한 장이 일상극 같은 광고가 되기까지</div>
+  <p class="sub" style="margin-top:34px;font-size:17px">→ 키나 [다음]을 눌러 진행</p>` });
+S.push({ step:0, html:`<span class="tag">브리프</span><h2>의뢰: 정산 앱 광고</h2>
+  <div class="card"><ul class="brief">${D.brief.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>` });
+S.push({ step:1, html:`<span class="tag">① 일상극 쓰기</span><h2>광고 없이, 평범한 하루부터</h2>
+  <div class="row">
+    <div class="card" style="flex:.7"><h3>넣는 것</h3><div class="big">소재 하나: <b>돈</b><br><span style="font-size:16px;color:#6b6b6b">브리프는 아직 없다</span></div></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>나온 것: 「${esc(D.s1_title)}」</h3><div class="mid">${esc(D.s1_end)}</div></div>
+  </div>
+  <div class="quote" style="margin-top:20px"><b>4장</b> ${esc(D.s1_sc4)}</div>` });
+S.push({ step:2, html:`<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '축구 중계'로</h2>
+  <div class="card" style="margin-bottom:18px"><h3>나온 것: 「${esc(D.s2_title)}」</h3><div class="mid">${esc(D.s2_frame)}</div></div>
+  <div class="row">
+    <div class="quote" style="flex:1"><b>일상극 4장</b><br>하은이 "태오야 혹시 어제 정산"까지 쳤다가 전부 지운다.</div>
+    <div class="arrow">→</div>
+    <div class="quote hl" style="flex:1"><b>컨셉 입힌 4장</b><br>같은 행동 위에 ${esc(D.s2_sc4)}</div>
+  </div>` });
+S.push({ step:3, html:`<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고르고, 제품을 넣는다</h2>
+  <div class="row">
+    <div class="card"><h3>극 고르기: 세 기준 (AI가 남긴 기록)</h3><ul class="check">${D.sel.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      <div style="font-size:16px;color:#2e7d4f;font-weight:700">못 채운 기준: ${esc(D.unmet)}</div></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>나온 광고안: 「${esc(D.ad_title)}」</h3><div class="mid">${esc(D.ad_concept)}</div></div>
+  </div>` });
+const thumbs = i => `<div class="thumbs">${D.board.map((b, k) => `<div class="${k === i ? 'on' : ''} ${b[0] ? '' : 'end'}" style="${b[0] ? `background-image:url(${b[0]})` : ''}"></div>`).join('')}</div>`;
+D.board.forEach((b, i) => {
+  const body = b[0]
+    ? `<div class="frame"><img src="${b[0]}" alt="콘티 ${i + 1}"><div class="lower">${esc(b[3])}</div></div><div class="desc">${esc(b[2])}</div>`
+    : `<div class="endcard"><div class="copy">돈 얘기,<br>꺼내기 어색할 땐 링크로.</div><div class="brand"><span class="coin"></span>나눠페이</div><div class="score">FULL TIME · 1 : 1</div></div>`;
+  S.push({ step:4, html:`<div class="board">${body}${thumbs(i)}<div class="note">콘티 ${i + 1} / ${D.board.length} · 실제 광고안(8장면)을 발표용으로 줄인 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div></div>` });
+});
+S.push({ step:5, html:`<span class="tag s3">③ 검증</span><h2>누가 만들었는지 모르는 채, 장면 글만 보고 판정</h2>
+  <div class="row">
+    <div class="card"><h3>사람 평가자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.human)}</div></div>
+    <div class="card"><h3>Claude 판정자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.judge_claude)}</div></div>
+    <div class="card"><h3>GPT 판정자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.judge_gpt)}</div></div>
+  </div>
+  <div class="note" style="margin-top:16px;font-size:15px">판정 질문: (1) 따라갈 수 있나 (2) 무엇을 광고하는지 아나 (3) 억지스럽지 않나 → 셋 다 되면 P · 컨셉을 벗긴 판도 셋 다 P</div>` });
+
+let cur = 0;
+function render() {
+  const s = S[cur];
+  document.getElementById('main').innerHTML = `<div class="slide">${s.html}</div>`;
+  document.getElementById('steps').innerHTML = STEPS.map(([t, c], k) =>
+    `<span class="${c} ${k === s.step ? 'on' : (k < s.step ? 'done' : '')}">${t}</span>`).join('');
+  document.getElementById('count').textContent = `${cur + 1} / ${S.length}`;
+}
+const go = d => { cur = Math.max(0, Math.min(S.length - 1, cur + d)); render(); };
+document.getElementById('next').onclick = () => go(1);
+document.getElementById('prev').onclick = () => go(-1);
+const modal = document.getElementById('modal');
+document.getElementById('orig').onclick = () => {
+  document.getElementById('mbox').innerHTML = `<h3>실제 광고안: 「${esc(D.ad_title)}」</h3>
+    <p style="color:#6b6b6b">AI가 쓴 원문 그대로 (runs/07_claude/ad/B3/AD_S2.md). 실제 광고안은 태오의 역습 끝에 하은의 자책골(0 : 1)로 끝난다.</p>
+    ${D.ad_scenes.map((t, i) => `<p><span class="n">${i + 1}</span>${esc(t)}</p>`).join('')}`;
+  modal.classList.add('open');
+};
+modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return modal.classList.remove('open');
+  if (modal.classList.contains('open')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+});
+render();
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@
 |---|---|
 | 결과보고서 | [`docs/report.pdf`](docs/report.pdf) (제출본, 9쪽) · [`docs/report.md`](docs/report.md) |
 | 문제 | 보고서 1~2장 |
-| AI 활용 | 보고서 3·5장, 스킬 [`skills/`](skills/), 프롬프트 [`prompts/`](prompts/) (보고서 부록에 위치표), 라이브 데모 [`demo/live/`](demo/live/) |
+| AI 활용 | 보고서 3·5장, 스킬 [`skills/`](skills/), 프롬프트 [`prompts/`](prompts/) (보고서 부록에 위치표), 발표 데모 [`demo/storyboard/`](demo/storyboard/), 실행형 데모 [`demo/live/`](demo/live/) |
 | 검증 | 보고서 6·7장, 판정 비교 [`runs/07_eval/judges.md`](runs/07_eval/judges.md), 일치도 [`runs/07_eval/agreement.md`](runs/07_eval/agreement.md), 사람 답 [`runs/07_eval/human/answers/`](runs/07_eval/human/answers/), 문제 단계 [`docs/stage_attribution.md`](docs/stage_attribution.md) |
 | 개선 | 보고서 4·8장, 문제 → 원인 → 고친 것 → 결과 [`docs/improvements.md`](docs/improvements.md), 번외 실험 [`runs/extra_m_claude/`](runs/extra_m_claude/) |
 | 판단 기록 | [`runs/07_decisions.md`](runs/07_decisions.md), [`runs/06_main/decisions.md`](runs/06_main/decisions.md)(폐기 이유), [`runs/05_main/decisions.md`](runs/05_main/decisions.md)(파일럿) |
@@ -28,7 +28,10 @@
 | GPT 생성·판정 | gpt-6-astra (reasoning effort medium) | Codex CLI 0.168.0 |
 | Gemini 판정 (3편에서 중단) | gemini-3.8-flash | Gemini CLI, API 키 |
 
-### 라이브 데모 실행
+### 발표 데모
+[`demo/storyboard/index.html`](demo/storyboard/index.html)을 브라우저로 연다(서버·인터넷 불필요). 「정산 더비」가 브리프 → ① 일상극 → ② 컨셉 입히기·광고 넣기 → 콘티 → ③ 검증으로 가는 과정을 → 키로 넘겨 본다. 브리프·일상극·극 고르기·광고안·판정 이유는 run 07 파일에서 그대로 읽고, 콘티 6칸은 실제 광고안(8장면)을 발표용으로 줄인 것이다(화면에 표시, [실제 광고안 원문 보기]로 원문 확인). 그림은 제미나이로 그렸고 실험·평가에는 쓰지 않았다. 다시 만들기: `python3 prompts/demo/build_storyboard.py`.
+
+### 실행형 데모
 새 브리프를 넣으면 3단(극 고르기 → 광고안)과 판정을 실제로 실행한다. 1·2단 라이브러리는 본 실험 결과를 쓴다.
 1. 필요한 것: macOS, Python 3, 로그인된 [Claude Code](https://claude.com/claude-code) CLI (`claude`). GPT를 쓰려면 Codex CLI (`codex`)도 로그인.
 2. `demo/live/start.command`를 더블클릭하거나, 저장소 위치에서 `python3 demo/live/setup_ws.py . && python3 demo/live/server.py` 실행 후 http://localhost:8765 접속.
@@ -47,7 +50,8 @@
 | `prompts/` | 영상 선별·레코드 작성·시청자 에이전트 프롬프트 |
 | `runs/` | 시험 가동 01~04, 파일럿 05, 폐기한 06, 본 실험 07의 전체 산출물 |
 | `docs/improvements.md` | 사람이 발견한 문제 → 원인 → 고친 것 → 다시 돌린 결과 |
-| `demo/live/` | 발표 라이브 데모: 새 브리프로 3단(극 고르기 → 광고안)과 판정을 실제로 실행하는 웹 화면. `start.command`로 실행 (Claude Code·Codex CLI 로그인 필요) |
+| `demo/storyboard/` | 발표 데모: 「정산 더비」 과정과 콘티를 넘겨 보는 웹 화면 (`index.html`) |
+| `demo/live/` | 실행형 데모: 새 브리프로 3단(극 고르기 → 광고안)과 판정을 실제로 실행하는 웹 화면. `start.command`로 실행 (Claude Code·Codex CLI 로그인 필요) |
 | `prompts/deck/` | 발표 자료 생성 스크립트 (pptxgenjs → Google 슬라이드로 변환) |
 | `demo/index.html` | 발표 시연(기록 재생): run 07 Claude 결과를 단계별로 보여 줌. 만든 스크립트 `prompts/demo/` |
 | `docs/report.md` | 최종 보고서 (그림: `docs/figures/`) |
