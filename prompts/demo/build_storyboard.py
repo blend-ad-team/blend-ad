@@ -38,7 +38,28 @@ D = {
   'judge_claude': re.search(r'\*\*claude B3 틀 있음 \(V184\)\*\*.*?\n- Claude P: (.*?)\n', judges, re.S).group(1),
   'judge_gpt': re.search(r'\*\*claude B3 틀 있음 \(V184\)\*\*.*?\n- GPT P: (.*?)\n', judges, re.S).group(1),
   'human': re.search(r'^H965: P — (.*)$', human2, re.M).group(1),
+  # 첫 화면의 브리프 6개 (본 실험에 쓴 브리프). 데모는 B3만 재생한다.
+  'briefs': [],
 }
+for f in sorted(os.listdir(os.path.join(ROOT, 'runs/06_main/briefs'))):
+    t = R('runs/06_main/briefs/' + f)
+    D['briefs'].append({'code': f[:2], 'title': t.splitlines()[0].lstrip('# ')[3:],
+                        'goal': re.search(r'광고 목적: (.*)', t).group(1)})
+# 실행 화면 로그: 본 실험에서 실제로 한 작업 순서(파일 이름·모델·장면 수·사용한 광고화 방식은 기록 그대로)
+D['logs'] = {
+  's1': ['model claude-opus-5-5 · 1단 일상극', 'read skills/stage1_sketch/SKILL.md', '소재 묶음: 돈 (브리프 없음)']
+        + ['장면 쓰는 중 %d/8' % i for i in range(1, 9)] + ['결말 한 줄 쓰는 중', 'save library/S1_A.md  「정산 독촉」'],
+  's2': ['model claude-opus-5-5 · 2단 컨셉 입히기', 'read skills/stage2_overlay/SKILL.md', 'read library/S1_A.md',
+         '컨셉 종류: 형식 패러디 → 스포츠 중계 / 홈쇼핑 생방송 중 선택', '선택: 스포츠 중계',
+         '장면마다 대사·소품·행동을 중계의 말로 옮기는 중', '장르 규칙 점검 표 채우는 중', 'save library/S2_A.md  「정산 더비」'],
+  's3': ['model claude-opus-5-5 · 3단 극 고르기', 'read briefs/B3_splitpay.md', 'read library/ 컨셉 입힌 극 12편',
+         '기준 확인: 관객 상황 · 제품 자리 · 결말 방향', '고른 극: S2_A 「정산 더비」', '못 채운 기준: 없음',
+         'model claude-opus-5-5 · 3단 광고안', 'read skills/stage3_ad/SKILL.md', '광고화 방식: 1 · 2 · 3 · 4 · 6']
+        + ['장면 쓰는 중 %d/8' % i for i in range(1, 9)] + ['사실/창작 구분표 쓰는 중', 'save ad/B3/AD_S2.md  「%s」' % ad.splitlines()[0].lstrip('# ')],
+  'board': ['광고안 8장면 → 발표용 콘티 6칸', 'load img/s1.jpg … s5.jpg  (제미나이로 미리 그린 그림)', '엔드 카드 만드는 중'],
+  'judge': ['장면 글만 판정자에게 전달 (브리프·모델·컨셉 유무는 숨김)', 'Claude 판정자 실행 중', '→ P', 'GPT 판정자 실행 중', '→ P', '사람 평가자 기록 불러오는 중', '→ P'],
+}
+assert all(n in ad for n in ['방식 1', '방식 2', '방식 3', '방식 4', '방식 6']) and '방식 5' not in ad
 assert 'S2_A' in b3 and '못 채운 기준: 없음' in R('runs/07_claude/ad/B3/AD_S2.md')
 assert D['s2_sc4'].split('"')[1] in s2
 # 콘티 6칸: 발표용 각색. (그림, 전광판, 장면 설명, 자막)

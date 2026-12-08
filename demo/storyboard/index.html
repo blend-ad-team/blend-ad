@@ -60,41 +60,62 @@
   .modal .box { background:#fff; border-radius:16px; max-width:980px; max-height:88vh; overflow:auto; padding:28px 34px; }
   .modal h3 { margin:0 0 6px; font-size:24px; } .modal p { font-size:16px; line-height:1.7; margin:0 0 14px; }
   .modal .n { font-weight:800; color:var(--accent); margin-right:6px; }
+  .badge { margin-left:auto; font-size:12.5px; color:var(--quiet); white-space:nowrap; }
+  .briefs { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .bcard { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; cursor:pointer; transition:.15s; }
+  .bcard:hover { border-color:var(--ink); transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.08); }
+  .bcard.picked { border-color:var(--accent); background:var(--accentBg); }
+  .bcard .code { font-size:13px; font-weight:800; color:var(--accent); } .bcard .bt { font-size:21px; font-weight:800; margin:2px 0 6px; }
+  .bcard .bg { font-size:14.5px; color:var(--quiet); line-height:1.5; }
+  .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px; font-size:15px; opacity:0; transition:.2s; pointer-events:none; }
+  .toast.on { opacity:1; }
+  button.go { font-size:20px; padding:14px 30px; border-radius:12px; }
+  .runbox { width:min(900px, 100%); margin:0 auto; background:#151517; color:#e8e8e8; border-radius:16px; padding:22px 26px; box-shadow:0 10px 30px rgba(0,0,0,.18); }
+  .runhead { display:flex; align-items:center; gap:12px; font-size:19px; font-weight:800; margin-bottom:14px; }
+  .spin { width:18px; height:18px; border-radius:50%; border:3px solid #444; border-top-color:var(--accent); animation:sp .8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .bar { height:6px; background:#2a2a2d; border-radius:3px; overflow:hidden; margin-bottom:14px; }
+  .bar div { height:100%; width:0; background:var(--accent); transition:width .25s; }
+  .runbox pre { margin:0; height:300px; overflow:auto; font:15px/1.7 "SF Mono", Menlo, monospace; white-space:pre-wrap; color:#cfcfcf; }
+  .runbox pre .ok { color:#7fd49b; font-weight:700; }
 </style>
 </head>
 <body>
-<header><div class="name">라이브 데모</div><div class="steps" id="steps"></div></header>
+<header><div class="name">라이브 데모</div><div class="steps" id="steps"></div><div class="badge">본 실험(run 07) 기록 재생 · claude-opus-5-5</div></header>
 <main id="main"></main>
 <footer>
-  <button id="prev">← 이전</button>
+  <span><button id="prev">← 이전</button> <button id="restart">처음부터</button></span>
   <span class="count" id="count"></span>
   <span><button id="orig">실제 광고안 원문 보기</button> <button id="next" class="primary">다음 →</button></span>
 </footer>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <script>
-const D = {"brief": ["광고 목적: \"돈 얘기 꺼내기 어색할 때 대신 말해 주는 앱\"으로 기억되고, 앱을 내려받고 싶어진다.", "제품: 나눠페이(가상). 모바일 정산 앱. 확인된 사실: 링크 하나로 N분의 1 금액을 요청할 수 있고, 상대가 보내면 알림이 온다. 가상 브랜드.", "방향성: 공감 웃음 / 3~4분 스케치 / 유튜브 / 모임·회식·여행이 잦은 20~30대 / 넣을 것: 링크를 보내는 순간 / 넣지 말 것: 수수료·보안 인증·송금 한도 등 입력에 없는 기능, 실제 은행·간편결제 이름."], "s1_title": "정산 독촉", "s1_end": "하은은 저녁값 정산을 미루는 태오를 독촉하다가, 자기가 한 달 넘게 숙소비를 안 갚은 걸 알게 된다. 그래서 마지막에 하은은 차액보다 2천 원을 더 얹어 태오에게 보낸다. 하은은 독촉한 게 민망하고 태오에게 미안하다. (그 이유가 보이는 장면: 5장)", "s1_sc4": "[회사 탕비실, 사흘 뒤 점심] 하은이 종이컵을 든 채 태오와의 개인 톡을 연다. \"태오야 혹시 어제 정산\"까지 쳤다가 전부 지운다. 하은이 다시 \"정산 잊지 마~ ㅎㅎ\"라고 쳐서 보낸다.", "s2_title": "정산 더비", "s2_frame": "스포츠(축구) 생중계. 화면 위에 전광판 그래픽·하단 자막 바·리플레이 창·VAR 판독 자막이 뜨고, 캐스터와 해설위원이 목소리로 중계한다. 일상 장면은 그대로 흘러가고, 중계는 바깥에서 붙는다.", "s2_sc4": "캐스터: \"슈팅 각도 재다가… 접습니다!\"", "sel": ["관객 상황: 셋이 저녁을 먹고 한 명이 긁은 뒤 N분의 1로 정산을 독촉한다. 모임이 잦은 20~30대의 상황 그대로다.", "제품 자리: 2장에 정산 금액을 보내는 순간이 있고, 4장에 독촉 문장을 쳤다가 지우는 순간이 있다. \"링크를 보내는 순간\"과 \"대신 말해 주는 앱\"이 놓일 자리가 원본에 다 있다. 3장 입금 알림은 '보내면 알림이 온다'는 확인된 기능과 맞는다.", "결말 방향: 독촉하던 사람이 자기 미정산을 발견하고 차액을 보내는 뒤집기다. \"정산은 서로 어색하니 앱이 깔끔하게\"와 같은 방향이다. 억지로 돌릴 필요가 없다."], "unmet": "없음", "ad_title": "정산 더비 — 말 대신 링크", "ad_concept": "친구 셋의 저녁값 정산을 축구 생중계처럼 중계한다. 하은은 나눠페이 링크로 킥오프를 하고, 독촉 문장을 쳤다 지우는 대신 링크를 다시 패스한다. 그런데 그 패스가 태오의 역습을 부른다. VAR 판독 끝에 하은은 자기가 한 달 넘게 안 갚은 숙소비를 발견하고, 경기는 하은의 자책골로 끝난다. 웃음은 \"돈 얘기는 누구에게나 어색하다\"는 데서 나온다. 태오조차 그 말을 한 달 동안 못 꺼냈다. 광고는 그 어색함을 대신 말해 주는 링크 하나로 기억되게 한다.", "ad_scenes": ["[고깃집 계산대] (0~25s) 화면 왼쪽 위에 축구 중계 전광판 그래픽이 뜬다. 전광판에는 \"정산 더비 | 하은 0 : 0 태오 | 전반 00:00\"이 적혀 있다. 화면 아래에는 하단 자막 바가 깔린다. 자막 바에는 \"미정산: 없음\"이 적혀 있다. 하은과 태오와 미래가 계산대 앞에 선다. 카메라가 영수증을 클로즈업한다. 영수증에 96,000원이 찍혀 있다. 캐스터가 외친다. \"자, 고깃집 계산대 앞! 하은 선수가 카드를 꺼냅니다!\" 하은이 카드를 내민다. 하은이 말한다. \"내가 일단 긁을게. 톡으로 보내.\" 캐스터가 말한다. \"선제 결제! 하은 선수가 먼저 공을 잡습니다!\" 태오가 패딩 지퍼를 올린다. 미래가 고개를 끄덕인다. 해설위원이 말한다. \"먼저 긁은 쪽이 경기를 끌고 가죠. 이제 공은 단톡방으로 넘어갑니다.\"", "[하은의 자취방, 밤] (25~50s) 하은이 침대에 앉는다. 하은이 나눠페이 앱을 연다. 하은이 금액 칸에 96,000을 넣는다. 하은이 인원 3명을 고른다. 화면에 \"1인 32,000원\"이 뜬다. 하은이 셋이 있는 단톡방에 \"오늘 1인 32,000원! 링크 여기~\"를 친다. 카메라가 하은의 엄지를 클로즈업한다. 하은의 엄지가 보내기를 누른다. 단톡방에 나눠페이 링크 말풍선이 떨어진다. 캐스터가 외친다. \"킥오프! 하은 선수, 정산 링크 올립니다!\" 하단 자막 바가 바뀐다. 자막 바에는 \"미정산: 태오 → 하은 32,000 / 미래 → 하은 32,000\"이 적혀 있다. 메시지 옆 숫자 2가 곧 사라진다. 해설위원이 말한다. \"두 선수 모두 공을 봤습니다.\"", "[하은의 자취방, 다음 날 아침] (50~80s) 하은의 휴대폰에 나눠페이 알림이 뜬다. 알림에는 \"미래님이 32,000원을 보냈어요\"가 적혀 있다. 화면 오른쪽에 교체 그래픽이 뜬다. 그래픽에는 초록 화살표 없이 빨간 화살표만 있다. 그래픽에는 \"OUT 미래 (정산 완료)\"가 적혀 있다. 캐스터가 말한다. \"미래 선수, 링크 받고 깔끔하게 보낸 뒤 그라운드를 떠납니다!\" 하단 자막 바에서 \"미래 → 하은 32,000\"이 지워진다. 자막 바에는 \"태오 → 하은 32,000\"만 남는다. 해설위원이 말한다. \"이제 하은 대 태오, 일대일입니다.\" 하은이 단톡방을 연다. 태오는 \"ㅇㅋ\" 두 글자만 남겨 놓았다. 캐스터가 말한다. \"태오 선수, 'ㅇㅋ'! 대답은 했는데… 공을 안 돌려줍니다!\" 해설위원이 말한다. \"이건 시간 끌기죠.\" 전광판 시계가 \"전반 12:00\"으로 넘어간다. 알림은 더 오지 않는다.", "[회사 탕비실, 사흘 뒤 점심] (80~110s) 전광판 시계는 \"후반 03:00\"이다. 하은이 종이컵을 든 채 태오와의 개인 톡을 연다. 하은이 \"태오야 혹시 어제 정산\"까지 친다. 하은이 그 글자를 전부 지운다. 캐스터가 말한다. \"슈팅 각도 재다가… 접습니다!\" 화면 구석에 리플레이 창이 뜬다. 리플레이 창에 \"REPLAY\" 표시가 붙는다. 방금 친 글자가 느린 화면으로 다시 써진다. 그 글자가 다시 지워진다. 해설위원이 말한다. \"'어제'라고 쳤죠. 어제가 아니라 사흘 전이거든요. 그래서 접은 겁니다. 정확하지 않으면 안 차는 선수예요.\" 하은이 단톡방으로 돌아간다. 하은이 사흘 전 나눠페이 링크 말풍선을 길게 누른다. 하은이 그 링크를 태오와의 개인 톡에 전달한다. 개인 톡에는 말 한 줄 없이 링크만 놓인다. 캐스터가 외친다. \"말 대신 링크! 하은 선수, 말없이 툭 패스합니다!\" 해설위원이 말한다. \"말로 차려니 각도가 안 나오죠. 링크는 각도를 안 잽니다.\" 하은이 종이컵을 들고 커피를 한 모금 마신다.", "[하은의 자취방, 저녁] (110~150s) 태오의 답장이 온다. 답장에는 \"아 미안 ㅋㅋ 근데 너도 지난달 강릉 숙소비 아직 안 보냈잖아 ㅋㅋ 퉁칠까?\"가 적혀 있다. 캐스터가 소리친다. \"역습! 태오 선수 역습입니다! 공이 하은 선수 진영으로 넘어옵니다!\" 하은이 화면을 위로 끝까지 올린다. 화면 전체에 \"VAR 판독 중\" 자막이 뜬다. 하은의 스크롤 화면이 리플레이 창처럼 테두리에 갇힌다. 해설위원이 말한다. \"지난달 장면까지 돌려 봅니다.\" 지난달 태오의 메시지가 보인다. 메시지에는 \"숙소비 1인 45,000원\"이 적혀 있다. 그 아래 하은의 답장이 보인다. 답장에는 \"헐 지금 바로 보낼게!!\"가 적혀 있다. 화면이 그 말풍선에서 멈춘다. 말풍선 둘레에 빨간 원이 그려진다. 그 뒤로는 아무것도 없다. 해설위원이 말한다. \"'지금 바로'라고 해 놓고, 그 뒤가 없습니다. 태오 선수도 한 달 동안 이 말을 못 꺼냈던 거고요.\" 하단 자막 바에 한 줄이 추가된다. 추가된 줄에는 \"미정산: 하은 → 태오 45,000 (지난달)\"이 적혀 있다.", "[하은의 자취방] (150~180s) 하은이 은행 앱을 연다. 하은이 받는 사람에 \"태오\"를 검색한다. 이체 내역은 0건이다. \"VAR 판독 중\" 자막이 사라진다. 전광판이 \"하은 0 : 1 태오 (하은 OG)\"로 바뀐다. 캐스터가 말한다. \"판독 끝났습니다… 골! 태오 선수 쪽 득점! 그런데 이건… 하은 선수의 자책골입니다!\" 하은이 휴대폰을 엎어 둔다. 하은이 쿠션에 얼굴을 묻는다. 캐스터가 말한다. \"하은 선수, 얼굴을 감쌉니다.\" 해설위원이 말한다. \"자기가 몰고 간 공이 자기 골대로 들어갔어요.\"", "[하은의 자취방] (180~215s) 하은이 쿠션에서 얼굴을 든다. 하은이 계산기 앱을 연다. 하은이 45,000 − 32,000을 누른다. 화면에 13,000이 뜬다. 해설위원이 말한다. \"규정대로면 13,000이면 됩니다.\" 하은이 그 숫자를 지운다. 하은이 은행 앱에서 태오에게 15,000을 이체한다. 하은이 받는 분 메모 칸에 \"이자 2천 포함… 진짜 미안\"이라고 적는다. 리플레이 창이 뜬다. 리플레이 창이 메모 칸의 \"진짜 미안\"을 크게 잡는다. 캐스터가 말한다. \"하은 선수, 손을 들어 사과합니다!\" 해설위원이 말한다. \"규정엔 없는 2천 원이에요. 페어플레이죠.\" 하단 자막 바에서 두 줄이 모두 지워진다. 자막 바에는 \"미정산: 없음\"만 남는다.", "[하은의 자취방] (215~240s) 전광판 시계가 \"후반 추가시간\"으로 바뀐다. 하은이 단톡방 대신 태오와의 개인 톡을 연다. 하은이 \"퉁 완료 ㅠㅠ\"를 보낸다. 잠시 뒤 태오의 답장이 뜬다. 답장에는 \"ㅇㅋ\"가 적혀 있다. 휘슬이 세 번 길게 울린다. 전광판에 \"경기 종료 | 하은 0 : 1 태오 (하은 OG)\"가 뜬다. 하은이 그 두 글자를 보며 한참 웃는다. 캐스터가 말한다. \"같은 'ㅇㅋ'인데, 오늘은 경기 종료 휘슬입니다.\" 해설위원이 말한다. \"먼저 공격한 선수가 자기 골대에 넣은 경기였습니다.\" 마지막 자막이 뜬다. 캐스터가 자막을 같이 읽는다. \"최종 스코어 0 대 1. 결승골은 하은 선수의 자책골.\" 화면이 검게 바뀐다. 가운데에 나눠페이 로고가 뜬다. 로고 아래에 자막이 뜬다. \"돈 얘기, 꺼내기 어색할 땐 링크로.\" 캐스터가 자막을 읽는다. \"돈 얘기, 꺼내기 어색할 땐 링크로. 나눠페이.\""], "judge_claude": "정산 링크→미래 즉시 송금→태오 역습→하은 자책골 반전이 축구 중계 틀로 자연스럽게 이어지고, 나눠페이(1/N 링크로 어색한 돈 얘기 대신)가 명확하며 억지스러운 행동이 없음", "judge_gpt": "정산을 독촉하던 하은이 자기 미납을 발견하는 반전이 이해되고, 나눠페이의 정산 링크 광고임이 분명하며 인물 행동도 납득된다.", "human": "이야기 자체는 괜찮은데, 이미 개인 톡으로 돈 얘기를 하는 거고 거기서 나눠페이가 뭘 도와주는지 모르겠다. 차라리 송금 잊은 사람에게 자동 알림 서비스를 보여주는게 돈 얘기, 꺼내기 어색할 땐 나눠페이 라는 카피에 더 맞을 것 같다.", "board": [["img/s1.jpg", "0 : 0", "고깃집에서 하은이 셋의 밥값을 먼저 계산한다.", "캐스터: \"자, 고깃집 계산대 앞! 하은 선수가 카드를 꺼냅니다!\""], ["img/s2.jpg", "0 : 0", "며칠 뒤에도 정산이 안 왔다. 하은이 \"태오야 혹시 어제 정산\"까지 쳤다가 지운다.", "캐스터: \"슈팅 각도 재다가… 접습니다!\""], ["img/s3.jpg", "0 : 0", "돈 얘기를 못 꺼내는 순간을 중계진이 결정적 찬스처럼 해설한다.", "해설위원: \"말로 차려니 각도가 안 나오죠. 링크는 각도를 안 잽니다.\""], ["img/s4.jpg", "1 : 0", "하은이 말 대신 나눠페이 정산 링크를 보낸다. 송금 완료 알림이 온다.", "캐스터: \"말 대신 링크! 골~!\""], ["img/s5.jpg", "1 : 1", "태오의 답장: \"아 맞다 ㅋㅋ\" 그리고 똑같은 정산 링크. \"너도 저번 여행 정산 안 보내줬더라고\"", "캐스터: \"역습! 같은 링크로 동점골입니다!\""], ["", "1 : 1", "", ""]]};
+const D = {"brief": ["광고 목적: \"돈 얘기 꺼내기 어색할 때 대신 말해 주는 앱\"으로 기억되고, 앱을 내려받고 싶어진다.", "제품: 나눠페이(가상). 모바일 정산 앱. 확인된 사실: 링크 하나로 N분의 1 금액을 요청할 수 있고, 상대가 보내면 알림이 온다. 가상 브랜드.", "방향성: 공감 웃음 / 3~4분 스케치 / 유튜브 / 모임·회식·여행이 잦은 20~30대 / 넣을 것: 링크를 보내는 순간 / 넣지 말 것: 수수료·보안 인증·송금 한도 등 입력에 없는 기능, 실제 은행·간편결제 이름."], "s1_title": "정산 독촉", "s1_end": "하은은 저녁값 정산을 미루는 태오를 독촉하다가, 자기가 한 달 넘게 숙소비를 안 갚은 걸 알게 된다. 그래서 마지막에 하은은 차액보다 2천 원을 더 얹어 태오에게 보낸다. 하은은 독촉한 게 민망하고 태오에게 미안하다. (그 이유가 보이는 장면: 5장)", "s1_sc4": "[회사 탕비실, 사흘 뒤 점심] 하은이 종이컵을 든 채 태오와의 개인 톡을 연다. \"태오야 혹시 어제 정산\"까지 쳤다가 전부 지운다. 하은이 다시 \"정산 잊지 마~ ㅎㅎ\"라고 쳐서 보낸다.", "s2_title": "정산 더비", "s2_frame": "스포츠(축구) 생중계. 화면 위에 전광판 그래픽·하단 자막 바·리플레이 창·VAR 판독 자막이 뜨고, 캐스터와 해설위원이 목소리로 중계한다. 일상 장면은 그대로 흘러가고, 중계는 바깥에서 붙는다.", "s2_sc4": "캐스터: \"슈팅 각도 재다가… 접습니다!\"", "sel": ["관객 상황: 셋이 저녁을 먹고 한 명이 긁은 뒤 N분의 1로 정산을 독촉한다. 모임이 잦은 20~30대의 상황 그대로다.", "제품 자리: 2장에 정산 금액을 보내는 순간이 있고, 4장에 독촉 문장을 쳤다가 지우는 순간이 있다. \"링크를 보내는 순간\"과 \"대신 말해 주는 앱\"이 놓일 자리가 원본에 다 있다. 3장 입금 알림은 '보내면 알림이 온다'는 확인된 기능과 맞는다.", "결말 방향: 독촉하던 사람이 자기 미정산을 발견하고 차액을 보내는 뒤집기다. \"정산은 서로 어색하니 앱이 깔끔하게\"와 같은 방향이다. 억지로 돌릴 필요가 없다."], "unmet": "없음", "ad_title": "정산 더비 — 말 대신 링크", "ad_concept": "친구 셋의 저녁값 정산을 축구 생중계처럼 중계한다. 하은은 나눠페이 링크로 킥오프를 하고, 독촉 문장을 쳤다 지우는 대신 링크를 다시 패스한다. 그런데 그 패스가 태오의 역습을 부른다. VAR 판독 끝에 하은은 자기가 한 달 넘게 안 갚은 숙소비를 발견하고, 경기는 하은의 자책골로 끝난다. 웃음은 \"돈 얘기는 누구에게나 어색하다\"는 데서 나온다. 태오조차 그 말을 한 달 동안 못 꺼냈다. 광고는 그 어색함을 대신 말해 주는 링크 하나로 기억되게 한다.", "ad_scenes": ["[고깃집 계산대] (0~25s) 화면 왼쪽 위에 축구 중계 전광판 그래픽이 뜬다. 전광판에는 \"정산 더비 | 하은 0 : 0 태오 | 전반 00:00\"이 적혀 있다. 화면 아래에는 하단 자막 바가 깔린다. 자막 바에는 \"미정산: 없음\"이 적혀 있다. 하은과 태오와 미래가 계산대 앞에 선다. 카메라가 영수증을 클로즈업한다. 영수증에 96,000원이 찍혀 있다. 캐스터가 외친다. \"자, 고깃집 계산대 앞! 하은 선수가 카드를 꺼냅니다!\" 하은이 카드를 내민다. 하은이 말한다. \"내가 일단 긁을게. 톡으로 보내.\" 캐스터가 말한다. \"선제 결제! 하은 선수가 먼저 공을 잡습니다!\" 태오가 패딩 지퍼를 올린다. 미래가 고개를 끄덕인다. 해설위원이 말한다. \"먼저 긁은 쪽이 경기를 끌고 가죠. 이제 공은 단톡방으로 넘어갑니다.\"", "[하은의 자취방, 밤] (25~50s) 하은이 침대에 앉는다. 하은이 나눠페이 앱을 연다. 하은이 금액 칸에 96,000을 넣는다. 하은이 인원 3명을 고른다. 화면에 \"1인 32,000원\"이 뜬다. 하은이 셋이 있는 단톡방에 \"오늘 1인 32,000원! 링크 여기~\"를 친다. 카메라가 하은의 엄지를 클로즈업한다. 하은의 엄지가 보내기를 누른다. 단톡방에 나눠페이 링크 말풍선이 떨어진다. 캐스터가 외친다. \"킥오프! 하은 선수, 정산 링크 올립니다!\" 하단 자막 바가 바뀐다. 자막 바에는 \"미정산: 태오 → 하은 32,000 / 미래 → 하은 32,000\"이 적혀 있다. 메시지 옆 숫자 2가 곧 사라진다. 해설위원이 말한다. \"두 선수 모두 공을 봤습니다.\"", "[하은의 자취방, 다음 날 아침] (50~80s) 하은의 휴대폰에 나눠페이 알림이 뜬다. 알림에는 \"미래님이 32,000원을 보냈어요\"가 적혀 있다. 화면 오른쪽에 교체 그래픽이 뜬다. 그래픽에는 초록 화살표 없이 빨간 화살표만 있다. 그래픽에는 \"OUT 미래 (정산 완료)\"가 적혀 있다. 캐스터가 말한다. \"미래 선수, 링크 받고 깔끔하게 보낸 뒤 그라운드를 떠납니다!\" 하단 자막 바에서 \"미래 → 하은 32,000\"이 지워진다. 자막 바에는 \"태오 → 하은 32,000\"만 남는다. 해설위원이 말한다. \"이제 하은 대 태오, 일대일입니다.\" 하은이 단톡방을 연다. 태오는 \"ㅇㅋ\" 두 글자만 남겨 놓았다. 캐스터가 말한다. \"태오 선수, 'ㅇㅋ'! 대답은 했는데… 공을 안 돌려줍니다!\" 해설위원이 말한다. \"이건 시간 끌기죠.\" 전광판 시계가 \"전반 12:00\"으로 넘어간다. 알림은 더 오지 않는다.", "[회사 탕비실, 사흘 뒤 점심] (80~110s) 전광판 시계는 \"후반 03:00\"이다. 하은이 종이컵을 든 채 태오와의 개인 톡을 연다. 하은이 \"태오야 혹시 어제 정산\"까지 친다. 하은이 그 글자를 전부 지운다. 캐스터가 말한다. \"슈팅 각도 재다가… 접습니다!\" 화면 구석에 리플레이 창이 뜬다. 리플레이 창에 \"REPLAY\" 표시가 붙는다. 방금 친 글자가 느린 화면으로 다시 써진다. 그 글자가 다시 지워진다. 해설위원이 말한다. \"'어제'라고 쳤죠. 어제가 아니라 사흘 전이거든요. 그래서 접은 겁니다. 정확하지 않으면 안 차는 선수예요.\" 하은이 단톡방으로 돌아간다. 하은이 사흘 전 나눠페이 링크 말풍선을 길게 누른다. 하은이 그 링크를 태오와의 개인 톡에 전달한다. 개인 톡에는 말 한 줄 없이 링크만 놓인다. 캐스터가 외친다. \"말 대신 링크! 하은 선수, 말없이 툭 패스합니다!\" 해설위원이 말한다. \"말로 차려니 각도가 안 나오죠. 링크는 각도를 안 잽니다.\" 하은이 종이컵을 들고 커피를 한 모금 마신다.", "[하은의 자취방, 저녁] (110~150s) 태오의 답장이 온다. 답장에는 \"아 미안 ㅋㅋ 근데 너도 지난달 강릉 숙소비 아직 안 보냈잖아 ㅋㅋ 퉁칠까?\"가 적혀 있다. 캐스터가 소리친다. \"역습! 태오 선수 역습입니다! 공이 하은 선수 진영으로 넘어옵니다!\" 하은이 화면을 위로 끝까지 올린다. 화면 전체에 \"VAR 판독 중\" 자막이 뜬다. 하은의 스크롤 화면이 리플레이 창처럼 테두리에 갇힌다. 해설위원이 말한다. \"지난달 장면까지 돌려 봅니다.\" 지난달 태오의 메시지가 보인다. 메시지에는 \"숙소비 1인 45,000원\"이 적혀 있다. 그 아래 하은의 답장이 보인다. 답장에는 \"헐 지금 바로 보낼게!!\"가 적혀 있다. 화면이 그 말풍선에서 멈춘다. 말풍선 둘레에 빨간 원이 그려진다. 그 뒤로는 아무것도 없다. 해설위원이 말한다. \"'지금 바로'라고 해 놓고, 그 뒤가 없습니다. 태오 선수도 한 달 동안 이 말을 못 꺼냈던 거고요.\" 하단 자막 바에 한 줄이 추가된다. 추가된 줄에는 \"미정산: 하은 → 태오 45,000 (지난달)\"이 적혀 있다.", "[하은의 자취방] (150~180s) 하은이 은행 앱을 연다. 하은이 받는 사람에 \"태오\"를 검색한다. 이체 내역은 0건이다. \"VAR 판독 중\" 자막이 사라진다. 전광판이 \"하은 0 : 1 태오 (하은 OG)\"로 바뀐다. 캐스터가 말한다. \"판독 끝났습니다… 골! 태오 선수 쪽 득점! 그런데 이건… 하은 선수의 자책골입니다!\" 하은이 휴대폰을 엎어 둔다. 하은이 쿠션에 얼굴을 묻는다. 캐스터가 말한다. \"하은 선수, 얼굴을 감쌉니다.\" 해설위원이 말한다. \"자기가 몰고 간 공이 자기 골대로 들어갔어요.\"", "[하은의 자취방] (180~215s) 하은이 쿠션에서 얼굴을 든다. 하은이 계산기 앱을 연다. 하은이 45,000 − 32,000을 누른다. 화면에 13,000이 뜬다. 해설위원이 말한다. \"규정대로면 13,000이면 됩니다.\" 하은이 그 숫자를 지운다. 하은이 은행 앱에서 태오에게 15,000을 이체한다. 하은이 받는 분 메모 칸에 \"이자 2천 포함… 진짜 미안\"이라고 적는다. 리플레이 창이 뜬다. 리플레이 창이 메모 칸의 \"진짜 미안\"을 크게 잡는다. 캐스터가 말한다. \"하은 선수, 손을 들어 사과합니다!\" 해설위원이 말한다. \"규정엔 없는 2천 원이에요. 페어플레이죠.\" 하단 자막 바에서 두 줄이 모두 지워진다. 자막 바에는 \"미정산: 없음\"만 남는다.", "[하은의 자취방] (215~240s) 전광판 시계가 \"후반 추가시간\"으로 바뀐다. 하은이 단톡방 대신 태오와의 개인 톡을 연다. 하은이 \"퉁 완료 ㅠㅠ\"를 보낸다. 잠시 뒤 태오의 답장이 뜬다. 답장에는 \"ㅇㅋ\"가 적혀 있다. 휘슬이 세 번 길게 울린다. 전광판에 \"경기 종료 | 하은 0 : 1 태오 (하은 OG)\"가 뜬다. 하은이 그 두 글자를 보며 한참 웃는다. 캐스터가 말한다. \"같은 'ㅇㅋ'인데, 오늘은 경기 종료 휘슬입니다.\" 해설위원이 말한다. \"먼저 공격한 선수가 자기 골대에 넣은 경기였습니다.\" 마지막 자막이 뜬다. 캐스터가 자막을 같이 읽는다. \"최종 스코어 0 대 1. 결승골은 하은 선수의 자책골.\" 화면이 검게 바뀐다. 가운데에 나눠페이 로고가 뜬다. 로고 아래에 자막이 뜬다. \"돈 얘기, 꺼내기 어색할 땐 링크로.\" 캐스터가 자막을 읽는다. \"돈 얘기, 꺼내기 어색할 땐 링크로. 나눠페이.\""], "judge_claude": "정산 링크→미래 즉시 송금→태오 역습→하은 자책골 반전이 축구 중계 틀로 자연스럽게 이어지고, 나눠페이(1/N 링크로 어색한 돈 얘기 대신)가 명확하며 억지스러운 행동이 없음", "judge_gpt": "정산을 독촉하던 하은이 자기 미납을 발견하는 반전이 이해되고, 나눠페이의 정산 링크 광고임이 분명하며 인물 행동도 납득된다.", "human": "이야기 자체는 괜찮은데, 이미 개인 톡으로 돈 얘기를 하는 거고 거기서 나눠페이가 뭘 도와주는지 모르겠다. 차라리 송금 잊은 사람에게 자동 알림 서비스를 보여주는게 돈 얘기, 꺼내기 어색할 땐 나눠페이 라는 카피에 더 맞을 것 같다.", "briefs": [{"code": "B1", "title": "캔커피", "goal": "\"힘든 날 혼자 마시는 커피가 아니라, 누가 건네는 커피\"로 기억된다. 편의점에서 집어 들고 싶어진다."}, {"code": "B2", "title": "편의점 도시락", "goal": "\"대충 때우는 끼니가 아니라 제대로 한 끼\"로 기억된다. 편의점에서 도시락 코너로 가고 싶어진다."}, {"code": "B3", "title": "정산 앱", "goal": "\"돈 얘기 꺼내기 어색할 때 대신 말해 주는 앱\"으로 기억되고, 앱을 내려받고 싶어진다."}, {"code": "B4", "title": "배달 치킨", "goal": "\"혼자 먹으려고 시켰다가 누군가를 부르게 되는 치킨\"으로 기억된다. 오늘 밤 시켜 먹고 싶어진다."}, {"code": "B5", "title": "선크림", "goal": "\"여름 휴가 때만 바르는 게 아니라 매일 아침 바르는 것\"으로 기억된다. 내일 아침 한 번 발라 보고 싶어진다."}, {"code": "B6", "title": "분리배출 캠페인", "goal": "\"버리기 전에 한 번 헹구기\"로 기억된다. 오늘 먹은 배달 용기를 헹궈서 버리고 싶어진다."}], "logs": {"s1": ["model claude-opus-5-5 · 1단 일상극", "read skills/stage1_sketch/SKILL.md", "소재 묶음: 돈 (브리프 없음)", "장면 쓰는 중 1/8", "장면 쓰는 중 2/8", "장면 쓰는 중 3/8", "장면 쓰는 중 4/8", "장면 쓰는 중 5/8", "장면 쓰는 중 6/8", "장면 쓰는 중 7/8", "장면 쓰는 중 8/8", "결말 한 줄 쓰는 중", "save library/S1_A.md  「정산 독촉」"], "s2": ["model claude-opus-5-5 · 2단 컨셉 입히기", "read skills/stage2_overlay/SKILL.md", "read library/S1_A.md", "컨셉 종류: 형식 패러디 → 스포츠 중계 / 홈쇼핑 생방송 중 선택", "선택: 스포츠 중계", "장면마다 대사·소품·행동을 중계의 말로 옮기는 중", "장르 규칙 점검 표 채우는 중", "save library/S2_A.md  「정산 더비」"], "s3": ["model claude-opus-5-5 · 3단 극 고르기", "read briefs/B3_splitpay.md", "read library/ 컨셉 입힌 극 12편", "기준 확인: 관객 상황 · 제품 자리 · 결말 방향", "고른 극: S2_A 「정산 더비」", "못 채운 기준: 없음", "model claude-opus-5-5 · 3단 광고안", "read skills/stage3_ad/SKILL.md", "광고화 방식: 1 · 2 · 3 · 4 · 6", "장면 쓰는 중 1/8", "장면 쓰는 중 2/8", "장면 쓰는 중 3/8", "장면 쓰는 중 4/8", "장면 쓰는 중 5/8", "장면 쓰는 중 6/8", "장면 쓰는 중 7/8", "장면 쓰는 중 8/8", "사실/창작 구분표 쓰는 중", "save ad/B3/AD_S2.md  「정산 더비 — 말 대신 링크」"], "board": ["광고안 8장면 → 발표용 콘티 6칸", "load img/s1.jpg … s5.jpg  (제미나이로 미리 그린 그림)", "엔드 카드 만드는 중"], "judge": ["장면 글만 판정자에게 전달 (브리프·모델·컨셉 유무는 숨김)", "Claude 판정자 실행 중", "→ P", "GPT 판정자 실행 중", "→ P", "사람 평가자 기록 불러오는 중", "→ P"]}, "board": [["img/s1.jpg", "0 : 0", "고깃집에서 하은이 셋의 밥값을 먼저 계산한다.", "캐스터: \"자, 고깃집 계산대 앞! 하은 선수가 카드를 꺼냅니다!\""], ["img/s2.jpg", "0 : 0", "며칠 뒤에도 정산이 안 왔다. 하은이 \"태오야 혹시 어제 정산\"까지 쳤다가 지운다.", "캐스터: \"슈팅 각도 재다가… 접습니다!\""], ["img/s3.jpg", "0 : 0", "돈 얘기를 못 꺼내는 순간을 중계진이 결정적 찬스처럼 해설한다.", "해설위원: \"말로 차려니 각도가 안 나오죠. 링크는 각도를 안 잽니다.\""], ["img/s4.jpg", "1 : 0", "하은이 말 대신 나눠페이 정산 링크를 보낸다. 송금 완료 알림이 온다.", "캐스터: \"말 대신 링크! 골~!\""], ["img/s5.jpg", "1 : 1", "태오의 답장: \"아 맞다 ㅋㅋ\" 그리고 똑같은 정산 링크. \"너도 저번 여행 정산 안 보내줬더라고\"", "캐스터: \"역습! 같은 링크로 동점골입니다!\""], ["", "1 : 1", "", ""]]};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 광고 넣기','s2'], ['콘티','s2'], ['③ 검증','s3']];
 const S = [];
-S.push({ step:-1, html:`<h1>「정산 더비」</h1><div class="sub">브리프 한 장이 일상극 같은 광고가 되기까지</div>
-  <p class="sub" style="margin-top:34px;font-size:17px">→ 키나 [다음]을 눌러 진행</p>` });
+S.push({ step:-1, html:`<h1>일상극 같은 광고, AI에게 맡기기</h1><div class="sub">브리프를 고르면 ① 일상극 → ② 통합 → ③ 검증 순서로 진행한다</div>
+  <h3 style="margin:30px 0 12px;font-size:16px;color:#6b6b6b">브리프 고르기</h3>
+  <div class="briefs">${D.briefs.map(b => `<div class="bcard" data-code="${b.code}"><div class="code">${b.code}</div><div class="bt">${esc(b.title)}</div><div class="bg">${esc(b.goal)}</div></div>`).join('')}</div>
+  <div id="toast" class="toast"></div>` });
 S.push({ step:0, html:`<span class="tag">브리프</span><h2>의뢰: 정산 앱 광고</h2>
-  <div class="card"><ul class="brief">${D.brief.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>` });
-S.push({ step:1, html:`<span class="tag">① 일상극 쓰기</span><h2>광고 없이, 평범한 하루부터</h2>
+  <div class="card"><ul class="brief">${D.brief.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
+  <div style="text-align:center;margin-top:26px"><button class="primary go" id="gogo">▶ AI에게 맡기기</button></div>` });
+S.push({ step:1, run:{ title:'① 일상극 쓰기', lines:D.logs.s1 }, html:`<span class="tag">① 일상극 쓰기</span><h2>광고 없이, 평범한 하루부터</h2>
   <div class="row">
     <div class="card" style="flex:.7"><h3>넣는 것</h3><div class="big">소재 하나: <b>돈</b><br><span style="font-size:16px;color:#6b6b6b">브리프는 아직 없다</span></div></div>
     <div class="arrow">→</div>
     <div class="card"><h3>나온 것: 「${esc(D.s1_title)}」</h3><div class="mid">${esc(D.s1_end)}</div></div>
   </div>
   <div class="quote" style="margin-top:20px"><b>4장</b> ${esc(D.s1_sc4)}</div>` });
-S.push({ step:2, html:`<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '축구 중계'로</h2>
+S.push({ step:2, run:{ title:'② 컨셉 입히기', lines:D.logs.s2 }, html:`<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '축구 중계'로</h2>
   <div class="card" style="margin-bottom:18px"><h3>나온 것: 「${esc(D.s2_title)}」</h3><div class="mid">${esc(D.s2_frame)}</div></div>
   <div class="row">
     <div class="quote" style="flex:1"><b>일상극 4장</b><br>하은이 "태오야 혹시 어제 정산"까지 쳤다가 전부 지운다.</div>
     <div class="arrow">→</div>
     <div class="quote hl" style="flex:1"><b>컨셉 입힌 4장</b><br>같은 행동 위에 ${esc(D.s2_sc4)}</div>
   </div>` });
-S.push({ step:3, html:`<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고르고, 제품을 넣는다</h2>
+S.push({ step:3, run:{ title:'② 광고 넣기', lines:D.logs.s3 }, html:`<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고르고, 제품을 넣는다</h2>
   <div class="row">
     <div class="card"><h3>극 고르기: 세 기준 (AI가 남긴 기록)</h3><ul class="check">${D.sel.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
       <div style="font-size:16px;color:#2e7d4f;font-weight:700">못 채운 기준: ${esc(D.unmet)}</div></div>
@@ -106,9 +127,10 @@ D.board.forEach((b, i) => {
   const body = b[0]
     ? `<div class="frame"><img src="${b[0]}" alt="콘티 ${i + 1}"><div class="lower">${esc(b[3])}</div></div><div class="desc">${esc(b[2])}</div>`
     : `<div class="endcard"><div class="copy">돈 얘기,<br>꺼내기 어색할 땐 링크로.</div><div class="brand"><span class="coin"></span>나눠페이</div><div class="score">FULL TIME · 1 : 1</div></div>`;
-  S.push({ step:4, html:`<div class="board">${body}${thumbs(i)}<div class="note">콘티 ${i + 1} / ${D.board.length} · 실제 광고안(8장면)을 발표용으로 줄인 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div></div>` });
+  S.push({ step:4, run: i === 0 ? { title:'콘티', lines:D.logs.board } : null,
+    html:`<div class="board">${body}${thumbs(i)}<div class="note">콘티 ${i + 1} / ${D.board.length} · 실제 광고안(8장면)을 발표용으로 줄인 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div></div>` });
 });
-S.push({ step:5, html:`<span class="tag s3">③ 검증</span><h2>누가 만들었는지 모르는 채, 장면 글만 보고 판정</h2>
+S.push({ step:5, run:{ title:'③ 검증', lines:D.logs.judge }, html:`<span class="tag s3">③ 검증</span><h2>누가 만들었는지 모르는 채, 장면 글만 보고 판정</h2>
   <div class="row">
     <div class="card"><h3>사람 평가자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.human)}</div></div>
     <div class="card"><h3>Claude 판정자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.judge_claude)}</div></div>
@@ -116,20 +138,52 @@ S.push({ step:5, html:`<span class="tag s3">③ 검증</span><h2>누가 만들�
   </div>
   <div class="note" style="margin-top:16px;font-size:15px">판정 질문: (1) 따라갈 수 있나 (2) 무엇을 광고하는지 아나 (3) 억지스럽지 않나 → 셋 다 되면 P · 컨셉을 벗긴 판도 셋 다 P</div>` });
 
-let cur = 0;
+let cur = 0, timer = null, running = null;
+const $ = id => document.getElementById(id);
+function stepsBar(step) {
+  $('steps').innerHTML = STEPS.map(([t, c], k) => `<span class="${c} ${k === step ? 'on' : (k < step ? 'done' : '')}">${t}</span>`).join('');
+  $('count').textContent = `${cur + 1} / ${S.length}`;
+}
+function show(s) {
+  $('main').innerHTML = `<div class="slide">${s.html}</div>`;
+  document.querySelectorAll('.bcard').forEach(el => el.onclick = () => {
+    if (el.dataset.code === 'B3') { el.classList.add('picked'); setTimeout(() => go(1), 350); }
+    else { const t = $('toast'); t.textContent = '이 데모는 B3 정산 앱 사례를 재생합니다'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); }
+  });
+  const g = $('gogo'); if (g) g.onclick = () => go(1);
+}
+function run(s) {
+  // 실행 화면: 로그가 한 줄씩 올라오고 끝나면 결과를 보여 준다
+  const lines = s.run.lines, per = Math.max(260, Math.min(520, 4200 / lines.length));
+  $('main').innerHTML = `<div class="slide"><div class="runbox">
+    <div class="runhead"><span class="spin"></span>AI 실행 중 · ${esc(s.run.title)}</div>
+    <div class="bar"><div id="fill"></div></div><pre id="log"></pre></div></div>`;
+  let k = 0;
+  running = () => { clearInterval(timer); timer = null; running = null; s.ran = true; show(s); };
+  timer = setInterval(() => {
+    if (k >= lines.length) { setTimeout(() => running && running(), 450); clearInterval(timer); return; }
+    const l = lines[k++];
+    $('log').innerHTML += `<span class="${l.startsWith('save') || l.startsWith('→') ? 'ok' : ''}">${l.startsWith('→') ? '' : '› '}${esc(l)}</span>\n`;
+    $('log').scrollTop = 1e6;
+    $('fill').style.width = (100 * k / lines.length) + '%';
+  }, per);
+}
 function render() {
   const s = S[cur];
-  document.getElementById('main').innerHTML = `<div class="slide">${s.html}</div>`;
-  document.getElementById('steps').innerHTML = STEPS.map(([t, c], k) =>
-    `<span class="${c} ${k === s.step ? 'on' : (k < s.step ? 'done' : '')}">${t}</span>`).join('');
-  document.getElementById('count').textContent = `${cur + 1} / ${S.length}`;
+  stepsBar(s.step);
+  if (s.run && !s.ran) run(s); else show(s);
 }
-const go = d => { cur = Math.max(0, Math.min(S.length - 1, cur + d)); render(); };
-document.getElementById('next').onclick = () => go(1);
-document.getElementById('prev').onclick = () => go(-1);
-const modal = document.getElementById('modal');
-document.getElementById('orig').onclick = () => {
-  document.getElementById('mbox').innerHTML = `<h3>실제 광고안: 「${esc(D.ad_title)}」</h3>
+const go = d => {
+  if (running && d > 0) return running();          // 실행 중에 → 를 누르면 바로 결과로
+  if (running) { clearInterval(timer); timer = null; running = null; }
+  cur = Math.max(0, Math.min(S.length - 1, cur + d)); render();
+};
+$('next').onclick = () => go(1);
+$('prev').onclick = () => go(-1);
+$('restart').onclick = () => { S.forEach(s => s.ran = false); if (running) { clearInterval(timer); running = null; } cur = 0; render(); };
+const modal = $('modal');
+$('orig').onclick = () => {
+  $('mbox').innerHTML = `<h3>실제 광고안: 「${esc(D.ad_title)}」</h3>
     <p style="color:#6b6b6b">AI가 쓴 원문 그대로 (runs/07_claude/ad/B3/AD_S2.md). 실제 광고안은 태오의 역습 끝에 하은의 자책골(0 : 1)로 끝난다.</p>
     ${D.ad_scenes.map((t, i) => `<p><span class="n">${i + 1}</span>${esc(t)}</p>`).join('')}`;
   modal.classList.add('open');
