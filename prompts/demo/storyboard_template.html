@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>라이브 데모 — 정산 더비</title>
+<title>라이브 데모</title>
 <style>
   :root { --ink:#1d1d1f; --quiet:#6b6b6b; --line:#e2e2e2; --bg:#fafafa; --accent:#e4572e; --accentBg:#fce9e3; --good:#2e7d4f; --goodBg:#e3f2e8; --quote:#f3f1ec; }
   * { box-sizing:border-box; }
@@ -78,124 +78,204 @@
   .bar div { height:100%; width:0; background:var(--accent); transition:width .25s; }
   .runbox pre { margin:0; height:300px; overflow:auto; font:15px/1.7 "SF Mono", Menlo, monospace; white-space:pre-wrap; color:#cfcfcf; }
   .runbox pre .ok { color:#7fd49b; font-weight:700; }
+  /* 브리프 입력 화면 */
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap:22px; align-items:start; }
+  .form .f { margin-bottom:11px; } .form label { display:block; font-size:13.5px; font-weight:800; color:var(--quiet); margin-bottom:4px; }
+  .form input, .form textarea, textarea.hc { width:100%; font:inherit; font-size:16px; padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:#fff; }
+  .form textarea { height:84px; resize:none; line-height:1.5; }
+  .form input.fill, .form textarea.fill { background:#fffbe8; border-color:#e8c94a; transition:background .6s; }
+  .src { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .tabs span { padding:5px 11px; border-radius:8px; font-size:13.5px; font-weight:700; background:#f0f0f0; color:var(--quiet); cursor:pointer; }
+  .tabs span.on { background:var(--ink); color:#fff; }
+  .src .fn { font:12.5px "SF Mono", Menlo, monospace; color:var(--quiet); margin-bottom:6px; }
+  .src pre { margin:0 0 12px; height:250px; overflow:auto; white-space:pre-wrap; font:14.5px/1.65 "SF Mono", Menlo, monospace; background:#f7f7f5; border-radius:9px; padding:12px; }
+  .src pre.sel { background:#cfe3ff; transition:background .25s; }
+  .muted { font-size:13px; color:var(--quiet); }
+  /* 광고안 문서 */
+  .doc { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,.06); }
+  .doc .bar2 { display:flex; align-items:center; gap:10px; padding:9px 16px; background:#f3f3f3; border-bottom:1px solid var(--line); font:13px "SF Mono", Menlo, monospace; color:var(--quiet); }
+  .doc .bar2 button { margin-left:auto; font-size:13px; padding:5px 12px; }
+  .doc .body { position:relative; max-height:62vh; overflow:auto; padding:22px 40px 30px; font-size:16px; line-height:1.75; }
+  .doc h1 { font-size:30px; margin:4px 0 14px; } .doc h2 { font-size:20px; margin:26px 0 10px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .doc ul { margin:0 0 8px; padding-left:20px; } .doc li.d1 { margin-left:22px; } .doc li.d2 { margin-left:44px; }
+  .doc .scn { display:flex; gap:12px; margin:0 0 12px; } .doc .scn .n { flex:none; width:26px; height:26px; border-radius:50%; background:var(--accentBg); color:var(--accent); font-weight:800; text-align:center; line-height:26px; font-size:14px; margin-top:2px; }
+  .doc table { border-collapse:collapse; width:100%; font-size:14px; margin:6px 0; } .doc th, .doc td { border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; } .doc th { background:#f7f7f5; }
+  /* 콘티 (참고) */
+  .grid6 { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .grid6 .c { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:zoom-in; }
+  .grid6 .c .im { aspect-ratio:16/9; background:#111 center/cover; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:17px; text-align:center; padding:10px; }
+  .grid6 .c .t { font-size:14px; line-height:1.5; padding:9px 12px; } .grid6 .c .t b { color:var(--accent); margin-right:4px; }
+  .modal img { max-width:100%; max-height:72vh; border-radius:10px; display:block; margin:0 auto 10px; }
+  /* 평가 입력 */
+  .qs { list-style:none; padding:0; margin:0 0 14px; } .qs li { font-size:17px; margin-bottom:8px; } .qs input { width:18px; height:18px; vertical-align:-3px; margin-right:8px; }
+  .pn { display:flex; gap:10px; margin-bottom:12px; } .pn button { font-size:20px; padding:8px 26px; } .pn button.on.p { background:var(--good); color:#fff; border-color:var(--good); } .pn button.on.np { background:var(--accent); color:#fff; border-color:var(--accent); }
+  textarea.hc { height:90px; resize:none; line-height:1.5; }
+  .verdict.np { color:var(--accent); }
+  .who { font-size:12.5px; color:var(--quiet); margin-top:8px; }
+  ul.check li.part:before { content:"△"; background:#fff3d6; color:#b07800; }
 </style>
 </head>
 <body>
-<header><div class="name">라이브 데모</div><div class="steps" id="steps"></div><div class="badge">본 실험(run 07) 기록 재생 · claude-opus-5-5</div></header>
+<header><div class="name">라이브 데모</div><div class="steps" id="steps"></div><div class="badge" id="badge">본 실험(run 07) 기록 재생</div></header>
 <main id="main"></main>
 <footer>
   <span><button id="prev">← 이전</button> <button id="restart">처음부터</button></span>
   <span class="count" id="count"></span>
-  <span><button id="orig">실제 광고안 원문 보기</button> <button id="next" class="primary">다음 →</button></span>
+  <span><button id="next" class="primary">다음 →</button></span>
 </footer>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast" class="toast"></div>
 <script>
 const D = /*DATA*/null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 광고 넣기','s2'], ['콘티','s2'], ['③ 검증','s3']];
-const S = [];
-S.push({ step:-1, html:`<h1>일상극 같은 광고, AI에게 맡기기</h1><div class="sub">브리프를 고르면 ① 일상극 → ② 통합 → ③ 검증 순서로 진행한다</div>
-  <h3 style="margin:30px 0 12px;font-size:16px;color:#6b6b6b">브리프 고르기</h3>
-  <div class="briefs">${D.briefs.map(b => `<div class="bcard" data-code="${b.code}"><div class="code">${b.code}</div><div class="bt">${esc(b.title)}</div><div class="bg">${esc(b.goal)}</div></div>`).join('')}</div>
-  <div id="toast" class="toast"></div>` });
-S.push({ step:0, html:`<span class="tag">브리프</span><h2>의뢰: 정산 앱 광고</h2>
-  <div class="card"><ul class="brief">${D.brief.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
-  <div style="text-align:center;margin-top:26px"><button class="primary go" id="gogo">▶ AI에게 맡기기</button></div>` });
-S.push({ step:1, run:{ title:'① 일상극 쓰기', lines:D.logs.s1 }, html:`<span class="tag">① 일상극 쓰기</span><h2>광고 없이, 평범한 하루부터</h2>
-  <div class="row">
-    <div class="card" style="flex:.7"><h3>넣는 것</h3><div class="big">소재 하나: <b>돈</b><br><span style="font-size:16px;color:#6b6b6b">브리프는 아직 없다</span></div></div>
-    <div class="arrow">→</div>
-    <div class="card"><h3>나온 것: 「${esc(D.s1_title)}」</h3><div class="mid">${esc(D.s1_end)}</div></div>
-  </div>
-  <div class="quote" style="margin-top:20px"><b>4장</b> ${esc(D.s1_sc4)}</div>` });
-S.push({ step:2, run:{ title:'② 컨셉 입히기', lines:D.logs.s2 }, html:`<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '축구 중계'로</h2>
-  <div class="card" style="margin-bottom:18px"><h3>나온 것: 「${esc(D.s2_title)}」</h3><div class="mid">${esc(D.s2_frame)}</div></div>
-  <div class="row">
-    <div class="quote" style="flex:1"><b>일상극 4장</b><br>하은이 "태오야 혹시 어제 정산"까지 쳤다가 전부 지운다.</div>
-    <div class="arrow">→</div>
-    <div class="quote hl" style="flex:1"><b>컨셉 입힌 4장</b><br>같은 행동 위에 ${esc(D.s2_sc4)}</div>
-  </div>` });
-S.push({ step:3, run:{ title:'② 광고 넣기', lines:D.logs.s3 }, html:`<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고르고, 제품을 넣는다</h2>
-  <div class="row">
-    <div class="card"><h3>극 고르기: 세 기준 (AI가 남긴 기록)</h3><ul class="check">${D.sel.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-      <div style="font-size:16px;color:#2e7d4f;font-weight:700">못 채운 기준: ${esc(D.unmet)}</div></div>
-    <div class="arrow">→</div>
-    <div class="card"><h3>나온 광고안: 「${esc(D.ad_title)}」</h3><div class="mid">${esc(D.ad_concept)}</div></div>
-  </div>` });
-const thumbs = i => `<div class="thumbs">${D.board.map((b, k) => `<div class="${k === i ? 'on' : ''} ${b[0] ? '' : 'end'}" style="${b[0] ? `background-image:url(${b[0]})` : ''}"></div>`).join('')}</div>`;
-D.board.forEach((b, i) => {
-  const body = b[0]
-    ? `<div class="frame"><img src="${b[0]}" alt="콘티 ${i + 1}"><div class="lower">${esc(b[3])}</div></div><div class="desc">${esc(b[2])}</div>`
-    : `<div class="endcard"><div class="copy">돈 얘기,<br>꺼내기 어색할 땐 링크로.</div><div class="brand"><span class="coin"></span>나눠페이</div><div class="score">FULL TIME · 1 : 1</div></div>`;
-  S.push({ step:4, run: i === 0 ? { title:'콘티', lines:D.logs.board } : null,
-    html:`<div class="board">${body}${thumbs(i)}<div class="note">콘티 ${i + 1} / ${D.board.length} · 실제 광고안(8장면)을 발표용으로 줄인 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div></div>` });
-});
-S.push({ step:5, run:{ title:'③ 검증', lines:D.logs.judge }, html:`<span class="tag s3">③ 검증</span><h2>누가 만들었는지 모르는 채, 장면 글만 보고 판정</h2>
-  <div class="row">
-    <div class="card"><h3>사람 평가자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.human)}</div></div>
-    <div class="card"><h3>Claude 판정자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.judge_claude)}</div></div>
-    <div class="card"><h3>GPT 판정자</h3><div class="verdict">P</div><div style="font-size:16px;line-height:1.6">${esc(D.judge_gpt)}</div></div>
-  </div>
-  <div class="note" style="margin-top:16px;font-size:15px">판정 질문: (1) 따라갈 수 있나 (2) 무엇을 광고하는지 아나 (3) 억지스럽지 않나 → 셋 다 되면 P · 컨셉을 벗긴 판도 셋 다 P</div>` });
-
-let cur = 0, timer = null, running = null;
 const $ = id => document.getElementById(id);
+const FIELDS = [['name','광고안 이름'], ['product','제품'], ['goal','광고 목적 · 소구점'], ['target','타겟'], ['media','매체'], ['memo','기타 메모']];
+let C = null, S = [], cur = 0, timer = null, running = null, tab = 'B3', pasted = false, hv = null;
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1900); }
+
+// ---------- 화면 목록 (사례를 고르면 만든다) ----------
+function intro() {
+  return { step:0, html:() => {
+    const b = D.briefs.find(x => x.code === tab);
+    return `<span class="tag">브리프</span><h2>브리프 넣기</h2>
+    <div class="two">
+      <div class="card form">${FIELDS.map(([k, l]) => `<div class="f"><label>${l}</label>${k === 'memo'
+        ? `<textarea id="f_${k}" placeholder="톤, 넣을 것, 넣지 말 것"></textarea>` : `<input id="f_${k}">`}</div>`).join('')}
+        <div style="text-align:right;margin-top:6px"><button class="primary go" id="gogo">▶ AI에게 맡기기</button></div></div>
+      <div class="src"><div style="font-size:14px;font-weight:800;margin-bottom:8px">미리 써 둔 브리프</div>
+        <div class="tabs">${D.briefs.map(x => `<span data-c="${x.code}" class="${x.code === tab ? 'on' : ''}">${x.code} ${esc(x.fields.name)}</span>`).join('')}</div>
+        <div class="fn">${esc(b.file)}</div><pre id="raw">${esc(b.raw)}</pre>
+        <button id="paste">📋 복사해서 왼쪽에 붙여넣기</button> <span class="muted">${D.cases[tab] ? '' : '· 이 데모는 B3·B4 기록만 재생'}</span></div>
+    </div>`; } };
+}
+function build() {
+  const c = C, L = c.logs;
+  S = [intro(),
+  { step:1, run:{ title:'① 일상극 쓰기', lines:L.s1 }, html:() => `<span class="tag">① 일상극 쓰기</span><h2>광고 없이, 평범한 하루부터</h2>
+    <div class="row">
+      <div class="card" style="flex:.7"><h3>넣는 것</h3><div class="big">소재 하나: <b>${esc(c.s1_sojae)}</b><br><span style="font-size:16px;color:#6b6b6b">브리프는 아직 안 본다</span></div></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>나온 것: 「${esc(c.s1_title)}」</h3><div class="mid">${esc(c.s1_end)}</div></div>
+    </div>
+    <div class="quote" style="margin-top:20px"><b>${c.s1_no}장</b> ${esc(c.s1_sc)}</div>` },
+  { step:2, run:{ title:'② 컨셉 입히기', lines:L.s2 }, html:() => `<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '${esc(c.logs.s2[4].slice(4))}'로</h2>
+    <div class="card" style="margin-bottom:18px"><h3>나온 것: 「${esc(c.s2_title)}」</h3><div class="mid">${esc(c.s2_concept)}</div></div>
+    <div class="row">
+      <div class="quote" style="flex:1"><b>${esc(c.pair[0][0])}</b><br>${esc(c.pair[0][1])}</div>
+      <div class="arrow">→</div>
+      <div class="quote hl" style="flex:1"><b>${esc(c.pair[1][0])}</b><br>${esc(c.pair[1][1])}</div>
+    </div>` },
+  { step:3, run:{ title:'② 극 고르기', lines:L.s3 }, html:() => `<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고른다</h2>
+    <div class="card"><h3>고른 극: 「${esc(c.s2_title)}」 · 세 기준 (AI가 남긴 기록)</h3>
+      <ul class="check">${c.sel.map(s => `<li class="${s.includes('부분 충족') ? 'part' : ''}">${esc(s)}</li>`).join('')}</ul>
+      <div style="font-size:16px;font-weight:700;color:${c.unmet === '없음' ? '#2e7d4f' : '#b07800'}">못 채운 기준: ${esc(c.unmet)}</div></div>` },
+  { step:4, run:{ title:'② 광고안 쓰기', lines:L.ad }, html:() => `<div class="doc"><div class="bar2">📄 ${esc(c.ad_file)} <span>· ${esc(c.model)}가 쓴 원문 그대로</span><span style="margin-left:auto;display:flex;gap:6px">${[['전체컨셉','전체 컨셉'],['장면단위기술','장면'],['광고필드','광고 필드'],['사실창작구분표','사실/창작 구분']].map(([a, l]) => `<button class="jump" data-a="h_${a}">${l}</button>`).join('')}</span><button id="dl" style="margin-left:6px">⬇ .md 내려받기</button></div>
+    <div class="body">${c.ad_html}</div></div>` }];
+  if (c.board) S.push({ step:5, html:() => `<span class="tag" style="background:#888">참고 자료</span><h2>콘티: 발표용으로 줄여 그린 것</h2>
+    <div class="grid6">${c.board.map((b, i) => `<div class="c" data-i="${i}"><div class="im" style="${b[0] ? `background-image:url(${b[0]})` : ''}">${b[0] ? '' : '나눠페이'}</div><div class="t"><b>${i + 1}</b>${esc(b[1])}</div></div>`).join('')}</div>
+    <div class="note" style="margin-top:12px">실제 광고안(8장면, 0 : 1 자책골)을 발표용으로 줄여 각색한 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div>` });
+  S.push({ step:6, html:() => `<span class="tag s3">③ 검증</span><h2>사람 평가: 장면 글만 읽고 판정</h2>
+    <div class="row"><div class="card">
+      <ul class="qs"><li><label><input type="checkbox" class="q">(1) 무슨 이야기인지 따라갈 수 있다</label></li>
+        <li><label><input type="checkbox" class="q">(2) 무엇을 광고하는지 알겠다</label></li>
+        <li><label><input type="checkbox" class="q">(3) 억지스럽거나 "이 사람 왜 이래?" 싶은 데가 없다</label></li></ul>
+      <div class="pn"><button class="p" data-v="P">P</button><button class="np" data-v="NP">NP</button></div>
+      <textarea class="hc" id="hc" placeholder="한 줄 의견 (NP면 어느 장면에서 걸렸는지)"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <button id="rec" style="font-size:13px">실험 기록 불러오기 (${esc(c.human.who)})</button>
+        <button class="primary go" id="submit">제출하고 AI 판정과 비교 →</button></div>
+    </div></div>` });
+  S.push({ step:6, run:{ title:'③ 검증', lines:L.judge }, html:() => {
+    const h = hv || { v:'?', c:'' }, rec = h.v === c.human.v && h.c === c.human.c;
+    const card = (t, v, body, who) => `<div class="card"><h3>${t}</h3><div class="verdict ${v === 'NP' ? 'np' : ''}">${v}</div><div style="font-size:16px;line-height:1.6">${esc(body) || '<span class="muted">(의견 없음)</span>'}</div>${who ? `<div class="who">${who}</div>` : ''}</div>`;
+    return `<span class="tag s3">③ 검증</span><h2>사람 평가와 AI 판정을 나란히</h2>
+    <div class="row">${card('사람 평가자', h.v, h.c, rec ? '실험 기록 · ' + esc(c.human.who) : '방금 입력')}
+      ${card('Claude 판정자', 'P', c.judge_claude, '실험 기록')}${card('GPT 판정자', 'P', c.judge_gpt, '실험 기록')}</div>
+    <div class="note" style="margin-top:16px;font-size:15px">판정 질문: (1) 따라갈 수 있나 (2) 무엇을 광고하는지 아나 (3) 억지스럽지 않나 → 셋 다 되면 P · 판정자는 누가 만들었는지, 브리프, 컨셉 유무를 모른다</div>`; } });
+}
+
+// ---------- 그리기 ----------
+const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 극 고르기','s2'], ['② 광고안 (.md)','s2'], ['참고: 콘티',''], ['③ 검증','s3']];
 function stepsBar(step) {
-  $('steps').innerHTML = STEPS.map(([t, c], k) => `<span class="${c} ${k === step ? 'on' : (k < step ? 'done' : '')}">${t}</span>`).join('');
+  $('steps').innerHTML = STEPS.filter((x, k) => k !== 5 || !C || C.board).map(([t, c]) => [t, c, STEPS.findIndex(y => y[0] === t)])
+    .map(([t, c, k]) => `<span class="${c} ${k === step ? 'on' : (k < step ? 'done' : '')}">${t}</span>`).join('');
   $('count').textContent = `${cur + 1} / ${S.length}`;
+  $('badge').textContent = C ? `본 실험(run 07) 기록 재생 · ${C.model} (${C.tool})` : '본 실험(run 07) 기록 재생';
 }
-function show(s) {
-  $('main').innerHTML = `<div class="slide">${s.html}</div>`;
-  document.querySelectorAll('.bcard').forEach(el => el.onclick = () => {
-    if (el.dataset.code === 'B3') { el.classList.add('picked'); setTimeout(() => go(1), 350); }
-    else { const t = $('toast'); t.textContent = '이 데모는 B3 정산 앱 사례를 재생합니다'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); }
-  });
-  const g = $('gogo'); if (g) g.onclick = () => go(1);
+function typeInto(el, text, ms) {
+  return new Promise(res => { el.classList.add('fill'); let i = 0; const step = Math.max(1, Math.ceil(text.length / (ms / 25)));
+    const t = setInterval(() => { i += step; el.value = text.slice(0, i); if (i >= text.length) { clearInterval(t); res(); } }, 25); });
 }
+function wire() {
+  document.querySelectorAll('.tabs span').forEach(el => el.onclick = () => { tab = el.dataset.c; pasted = false; render(); });
+  const p = $('paste'); if (p) p.onclick = async () => {
+    const b = D.briefs.find(x => x.code === tab);
+    const r = document.getSelection(), range = document.createRange(); range.selectNodeContents($('raw')); r.removeAllRanges(); r.addRange(range);
+    $('raw').classList.add('sel'); toast('복사됨 · ' + b.file);
+    await new Promise(z => setTimeout(z, 600)); r.removeAllRanges(); $('raw').classList.remove('sel');
+    for (const [k] of FIELDS) await typeInto($('f_' + k), b.fields[k], 380);
+    pasted = true;
+  };
+  const g = $('gogo'); if (g) g.onclick = start;
+  document.querySelectorAll('.jump').forEach(el => el.onclick = () => { const h = $(el.dataset.a), b = h.closest('.body'); b.scrollTop = h.offsetTop - 12; });
+  const dl = $('dl'); if (dl) dl.onclick = () => { const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([C.ad_md], { type:'text/markdown' })); a.download = C.ad_file.replace(/\//g, '_'); a.click(); };
+  document.querySelectorAll('.grid6 .c').forEach(el => el.onclick = () => { const b = C.board[+el.dataset.i];
+    $('mbox').innerHTML = (b[0] ? `<img src="${b[0]}">` : '') + `<p style="text-align:center">${esc(b[1])}</p>`; $('modal').classList.add('open'); });
+  document.querySelectorAll('.pn button').forEach(el => el.onclick = () => { document.querySelectorAll('.pn button').forEach(x => x.classList.remove('on')); el.classList.add('on'); });
+  const rec = $('rec'); if (rec) rec.onclick = async () => {
+    document.querySelectorAll('.q').forEach(q => q.checked = C.human.v === 'P');
+    document.querySelector(`.pn button[data-v="${C.human.v}"]`).click();
+    await typeInto($('hc'), C.human.c, 900);
+  };
+  const sb = $('submit'); if (sb) sb.onclick = () => {
+    const on = document.querySelector('.pn button.on');
+    if (!on) return toast('P 또는 NP를 골라 주세요');
+    hv = { v:on.dataset.v, c:$('hc').value.trim() }; go(1);
+  };
+}
+function start() {
+  if (!D.cases[tab]) return toast('이 데모는 B3·B4 기록만 재생합니다');
+  if (!pasted) return toast('먼저 브리프를 붙여넣어 주세요');
+  C = D.cases[tab]; build(); go(1);
+}
+function show(s) { $('main').innerHTML = `<div class="slide">${s.html()}</div>`; wire(); }
 function run(s) {
-  // 실행 화면: 로그가 한 줄씩 올라오고 끝나면 결과를 보여 준다
-  const lines = s.run.lines, per = Math.max(260, Math.min(520, 4200 / lines.length));
+  const lines = s.run.lines, per = Math.max(240, Math.min(480, 4200 / lines.length));
   $('main').innerHTML = `<div class="slide"><div class="runbox">
     <div class="runhead"><span class="spin"></span>AI 실행 중 · ${esc(s.run.title)}</div>
     <div class="bar"><div id="fill"></div></div><pre id="log"></pre></div></div>`;
   let k = 0;
   running = () => { clearInterval(timer); timer = null; running = null; s.ran = true; show(s); };
   timer = setInterval(() => {
-    if (k >= lines.length) { setTimeout(() => running && running(), 450); clearInterval(timer); return; }
+    if (k >= lines.length) { clearInterval(timer); setTimeout(() => running && running(), 450); return; }
     const l = lines[k++];
     $('log').innerHTML += `<span class="${l.startsWith('save') || l.startsWith('→') ? 'ok' : ''}">${l.startsWith('→') ? '' : '› '}${esc(l)}</span>\n`;
-    $('log').scrollTop = 1e6;
-    $('fill').style.width = (100 * k / lines.length) + '%';
+    $('log').scrollTop = 1e6; $('fill').style.width = (100 * k / lines.length) + '%';
   }, per);
 }
-function render() {
-  const s = S[cur];
-  stepsBar(s.step);
-  if (s.run && !s.ran) run(s); else show(s);
-}
+function render() { const s = S[cur]; stepsBar(s.step); if (s.run && !s.ran) run(s); else show(s); }
 const go = d => {
   if (running && d > 0) return running();          // 실행 중에 → 를 누르면 바로 결과로
   if (running) { clearInterval(timer); timer = null; running = null; }
+  if (cur === 0 && d > 0 && !C) return start();
+  if (S[cur] && S[cur].html && $('submit') && d > 0 && !hv) return $('submit').click();
   cur = Math.max(0, Math.min(S.length - 1, cur + d)); render();
 };
 $('next').onclick = () => go(1);
 $('prev').onclick = () => go(-1);
-$('restart').onclick = () => { S.forEach(s => s.ran = false); if (running) { clearInterval(timer); running = null; } cur = 0; render(); };
+$('restart').onclick = () => { if (running) { clearInterval(timer); running = null; } C = null; hv = null; pasted = false; tab = 'B3'; S = [intro()]; cur = 0; render(); };
 const modal = $('modal');
-$('orig').onclick = () => {
-  $('mbox').innerHTML = `<h3>실제 광고안: 「${esc(D.ad_title)}」</h3>
-    <p style="color:#6b6b6b">AI가 쓴 원문 그대로 (runs/07_claude/ad/B3/AD_S2.md). 실제 광고안은 태오의 역습 끝에 하은의 자책골(0 : 1)로 끝난다.</p>
-    ${D.ad_scenes.map((t, i) => `<p><span class="n">${i + 1}</span>${esc(t)}</p>`).join('')}`;
-  modal.classList.add('open');
-};
-modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+modal.onclick = e => { if (e.target === modal || e.target.tagName === 'IMG') modal.classList.remove('open'); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') return modal.classList.remove('open');
-  if (modal.classList.contains('open')) return;
+  if (modal.classList.contains('open') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
 });
-render();
+S = [intro()]; render();
 </script>
 </body>
 </html>
