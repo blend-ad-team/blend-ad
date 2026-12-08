@@ -113,6 +113,15 @@
   textarea.hc { height:90px; resize:none; line-height:1.5; }
   .verdict.np { color:var(--accent); }
   .who { font-size:12.5px; color:var(--quiet); margin-top:8px; }
+  .lib h3 { font-size:14px; color:var(--quiet); margin:0 0 8px; } .lib .g { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:16px; }
+  .lib .k { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:13.5px; line-height:1.4; cursor:pointer; min-height:58px; transition:.2s; }
+  .lib .k b { display:block; font-size:11.5px; color:var(--quiet); } .lib .k:hover { border-color:var(--ink); }
+  .lib .k.ex { border-color:var(--ink); box-shadow:0 0 0 2px var(--ink) inset; }
+  .lib .k.pick { border-color:var(--accent); background:var(--accentBg); box-shadow:0 0 0 2px var(--accent) inset; }
+  .lib.dim .k:not(.pick) { opacity:.4; }
+  .mpick { display:flex; gap:14px; justify-content:center; margin:26px 0 22px; }
+  .mpick button { font-size:18px; padding:14px 24px; border-radius:12px; } .mpick button.on { border-color:var(--ink); box-shadow:0 0 0 2px var(--ink) inset; }
+  .phase { display:inline-block; font-size:13px; font-weight:800; color:var(--quiet); margin-left:8px; }
   ul.check li.part:before { content:"△"; background:#fff3d6; color:#b07800; }
 </style>
 </head>
@@ -131,51 +140,66 @@ const D = /*DATA*/null;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 const FIELDS = [['name','광고안 이름'], ['product','제품'], ['goal','광고 목적 · 소구점'], ['target','타겟'], ['media','매체'], ['memo','기타 메모']];
-let C = null, S = [], cur = 0, timer = null, running = null, tab = 'B3', pasted = false, hv = null;
+let C = null, S = [], cur = 0, timer = null, running = null, tab = 'B3', pasted = false, hv = null, model = 'B3';
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1900); }
 
-// ---------- 화면 목록 (사례를 고르면 만든다) ----------
-function intro() {
-  return { step:0, html:() => {
+// ---------- 화면 목록 (실제 파이프라인 순서) ----------
+function home() {
+  return { step:0, gate:() => begin(), html:() => `<h1>일상극 같은 광고, AI에게 맡기기</h1>
+    <div class="sub">브리프 없이 이야기부터 쌓아 두고(① 일상극 → ② 컨셉 입히기), 브리프가 오면 그중에서 골라 광고로 만든다(② 극 고르기 → 광고안), 그리고 ③ 검증.</div>
+    <div class="mpick">${Object.values(D.cases).map(c => `<button data-m="${c.code}" class="${c.code === model ? 'on' : ''}">${esc(c.model)}<br><span style="font-size:13px;color:#6b6b6b">${esc(c.tool)}</span></button>`).join('')}</div>
+    <div style="text-align:center"><button class="primary go" id="begin">▶ 이야기 쌓기 시작</button></div>` };
+}
+const libGrid = (c, mark, cls) => `<div class="lib ${cls || ''}">${['s1', 's2'].map(st => `<h3>${st === 's1' ? '① 일상극 12편 (브리프 없이)' : '② 컨셉 입힌 극 12편 (같은 이야기에 컨셉만)'}</h3>
+  <div class="g">${c.lib[st].map(x => `<div class="k ${mark(x.id)}" data-st="${st}" data-id="${x.id}"><b>${x.id}</b>${esc(x.title)}</div>`).join('')}</div>`).join('')}</div>`;
+function briefScreen() {
+  return { step:4, gate:() => start(), html:() => {
     const b = D.briefs.find(x => x.code === tab);
-    return `<span class="tag">브리프</span><h2>브리프 넣기</h2>
+    return `<span class="tag">브리프 도착</span><h2>이제 광고 의뢰가 온다: 브리프 넣기</h2>
     <div class="two">
       <div class="card form">${FIELDS.map(([k, l]) => `<div class="f"><label>${l}</label>${k === 'memo'
         ? `<textarea id="f_${k}" placeholder="톤, 넣을 것, 넣지 말 것"></textarea>` : `<input id="f_${k}">`}</div>`).join('')}
-        <div style="text-align:right;margin-top:6px"><button class="primary go" id="gogo">▶ AI에게 맡기기</button></div></div>
+        <div style="text-align:right;margin-top:6px"><button class="primary go" id="gogo">▶ 창고에서 극 고르기</button></div></div>
       <div class="src"><div style="font-size:14px;font-weight:800;margin-bottom:8px">미리 써 둔 브리프</div>
         <div class="tabs">${D.briefs.map(x => `<span data-c="${x.code}" class="${x.code === tab ? 'on' : ''}">${x.code} ${esc(x.fields.name)}</span>`).join('')}</div>
         <div class="fn">${esc(b.file)}</div><pre id="raw">${esc(b.raw)}</pre>
-        <button id="paste">📋 복사해서 왼쪽에 붙여넣기</button> <span class="muted">${D.cases[tab] ? '' : '· 이 데모는 B3·B4 기록만 재생'}</span></div>
+        <button id="paste">📋 복사해서 왼쪽에 붙여넣기</button> <span class="muted">${tab === C.code ? '' : '· 이 모델의 기록 재생은 ' + C.code + '만'}</span></div>
     </div>`; } };
 }
 function build() {
   const c = C, L = c.logs;
-  S = [intro(),
-  { step:1, run:{ title:'① 일상극 쓰기', lines:L.s1 }, html:() => `<span class="tag">① 일상극 쓰기</span><h2>광고 없이, 평범한 하루부터</h2>
+  S = [home(),
+  { step:1, run:{ title:'① 일상극 쓰기 (브리프 없음)', lines:L.s1 }, html:() => `<span class="tag">① 일상극 쓰기</span><span class="phase">미리 만들기 · 소재 12개로 12편</span><h2>광고 없이, 평범한 하루부터</h2>
     <div class="row">
-      <div class="card" style="flex:.7"><h3>넣는 것</h3><div class="big">소재 하나: <b>${esc(c.s1_sojae)}</b><br><span style="font-size:16px;color:#6b6b6b">브리프는 아직 안 본다</span></div></div>
+      <div class="card" style="flex:.7"><h3>넣는 것</h3><div class="big">소재 하나: <b>${esc(c.s1_sojae)}</b><br><span style="font-size:16px;color:#6b6b6b">브리프는 아직 없다</span></div></div>
       <div class="arrow">→</div>
       <div class="card"><h3>나온 것: 「${esc(c.s1_title)}」</h3><div class="mid">${esc(c.s1_end)}</div></div>
     </div>
-    <div class="quote" style="margin-top:20px"><b>${c.s1_no}장</b> ${esc(c.s1_sc)}</div>
-    <div style="text-align:right;margin-top:14px"><button class="full" data-k="s1">📄 일상극 전체 보기</button></div>` },
-  { step:2, run:{ title:'② 컨셉 입히기', lines:L.s2 }, html:() => `<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '${esc(c.logs.s2[4].slice(4))}'로</h2>
-    <div class="card" style="margin-bottom:18px"><h3>나온 것: 「${esc(c.s2_title)}」</h3><div class="mid">${esc(c.s2_concept)}</div></div>
+    <div class="quote" style="margin-top:16px"><b>${c.s1_no}장</b> ${esc(c.s1_sc)} <button class="full" data-k="s1" style="font-size:13px;padding:4px 10px;margin-left:6px">📄 전체 보기</button></div>
+    <div class="lib" style="margin-top:18px"><h3>같은 단계에서 쓴 12편 · 소재만 다르게, 브리프 없이 (누르면 원문)</h3>
+      <div class="g">${c.lib.s1.map(x => `<div class="k ${x.id === c.example ? 'ex' : ''}" data-st="s1" data-id="${x.id}"><b>${x.id} · ${esc(x.sojae)}</b>${esc(x.title)}</div>`).join('')}</div></div>` },
+  { step:2, run:{ title:'② 컨셉 입히기 (브리프 없음)', lines:L.s2 }, html:() => `<span class="tag s2">② 컨셉 입히기</span><span class="phase">미리 만들기 · 일상극 12편마다 컨셉 하나씩</span><h2>같은 하루를 '${esc(c.frame_name)}'로</h2>
+    <div class="card" style="margin-bottom:14px"><h3>나온 것: 「${esc(c.s2_title)}」 · 컨셉 종류: ${esc(c.frame_type)}</h3><div class="mid">${esc(c.s2_concept)}</div></div>
     <div class="row">
       <div class="quote" style="flex:1"><b>${esc(c.pair[0][0])}</b><br>${esc(c.pair[0][1])}</div>
       <div class="arrow">→</div>
-      <div class="quote hl" style="flex:1"><b>${esc(c.pair[1][0])}</b><br>${esc(c.pair[1][1])}</div>
+      <div class="quote hl" style="flex:1"><b>${esc(c.pair[1][0])}</b><br>${esc(c.pair[1][1])} <button class="full" data-k="s2" style="font-size:13px;padding:4px 10px;margin-left:6px">📄 전체 보기</button></div>
     </div>
-    <div style="text-align:right;margin-top:14px"><button class="full" data-k="s2">📄 컨셉 입힌 극 전체 보기</button></div>` },
-  { step:3, run:{ title:'② 극 고르기', lines:L.s3 }, html:() => `<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고른다</h2>
-    <div class="card"><h3>고른 극: 「${esc(c.s2_title)}」 · 세 기준 (AI가 남긴 기록)</h3>
+    <div class="lib" style="margin-top:16px"><h3>같은 단계에서 쓴 12편 · 일상극마다 컨셉 하나, 브리프 없이 (누르면 원문)</h3>
+      <div class="g">${c.lib.s2.map(x => `<div class="k ${x.id === c.pick ? 'ex' : ''}" data-st="s2" data-id="${x.id}"><b>${x.id} · ${esc(x.ftype)}</b>${esc(x.title)}</div>`).join('')}</div></div>` },
+  { step:3, html:() => `<span class="tag">이야기 창고</span><span class="phase">이렇게 미리 쌓아 둔 24편 · ${esc(c.model)}가 쓴 실제 파일</span><h2>광고 의뢰가 오기 전에, 이야기가 먼저 있다</h2>
+    ${libGrid(c, id => id === c.example || id === c.pick ? 'ex' : '')}
+    <div class="note">검은 테두리: 방금 본 예 · 카드를 누르면 원문</div>` },
+  briefScreen(),
+  { step:5, run:{ title:'② 극 고르기', lines:L.s3 }, html:() => `<span class="tag s2">② 극 고르기</span><h2>창고 24편 중 브리프에 맞는 극을 고른다</h2>
+    ${libGrid(c, id => id === c.pick ? 'pick' : '', 'dim')}
+    <div class="card"><h3>고른 극: ${c.pick} 「${esc(c.s2_title)}」 · 세 기준 (AI가 남긴 기록)</h3>
       <ul class="check">${c.sel.map(s => `<li class="${s.includes('부분 충족') ? 'part' : ''}">${esc(s)}</li>`).join('')}</ul>
       <div style="font-size:16px;font-weight:700;color:${c.unmet === '없음' ? '#2e7d4f' : '#b07800'}">못 채운 기준: ${esc(c.unmet)}</div></div>` },
-  { step:4, run:{ title:'② 광고안 쓰기', lines:L.ad }, html:() => `<div class="doc"><div class="bar2">📄 ${esc(c.ad_file)} <span>· ${esc(c.model)}가 쓴 원문 그대로</span><span style="margin-left:auto;display:flex;gap:6px">${[['전체컨셉','전체 컨셉'],['장면단위기술','장면'],['광고필드','광고 필드'],['사실창작구분표','사실/창작 구분']].map(([a, l]) => `<button class="jump" data-a="h_${a}">${l}</button>`).join('')}</span><button id="dl" style="margin-left:6px">⬇ .md 내려받기</button></div>
+  { step:6, run:{ title:'② 광고안 쓰기', lines:L.ad }, html:() => `<div class="doc"><div class="bar2">📄 ${esc(c.ad_file)} <span>· ${esc(c.model)}가 쓴 원문 그대로</span><span style="margin-left:auto;display:flex;gap:6px">${[['전체컨셉','전체 컨셉'],['장면단위기술','장면'],['광고필드','광고 필드'],['사실창작구분표','사실/창작 구분']].map(([a, l]) => `<button class="jump" data-a="h_${a}">${l}</button>`).join('')}</span><button id="dl" style="margin-left:6px">⬇ .md 내려받기</button></div>
     <div class="body">${c.ad_html}</div></div>` }];
-  S.push({ step:5, html:() => `<span class="tag s3">③ 검증</span><h2>사람 평가: 장면 글만 읽고 판정</h2>
+  S.push({ step:7, gate:() => $('submit').click(), html:() => `<span class="tag s3">③ 검증</span><h2>사람 평가: 장면 글만 읽고 판정</h2>
     <div class="row"><div class="card">
       <ul class="qs"><li><label><input type="checkbox" class="q">(1) 무슨 이야기인지 따라갈 수 있다</label></li>
         <li><label><input type="checkbox" class="q">(2) 무엇을 광고하는지 알겠다</label></li>
@@ -186,25 +210,25 @@ function build() {
         <button id="rec" style="font-size:13px">실험 기록 불러오기 (${esc(c.human.who)})</button>
         <button class="primary go" id="submit">제출하고 AI 판정과 비교 →</button></div>
     </div></div>` });
-  S.push({ step:5, run:{ title:'③ 검증', lines:L.judge }, html:() => {
+  S.push({ step:7, run:{ title:'③ 검증', lines:L.judge }, html:() => {
     const h = hv || { v:'?', c:'' }, rec = h.v === c.human.v && h.c === c.human.c;
     const card = (t, v, body, who) => `<div class="card"><h3>${t}</h3><div class="verdict ${v === 'NP' ? 'np' : ''}">${v}</div><div style="font-size:16px;line-height:1.6">${esc(body) || '<span class="muted">(의견 없음)</span>'}</div>${who ? `<div class="who">${who}</div>` : ''}</div>`;
     return `<span class="tag s3">③ 검증</span><h2>사람 평가와 AI 판정을 나란히</h2>
     <div class="row">${card('사람 평가자', h.v, h.c, rec ? '실험 기록 · ' + esc(c.human.who) : '방금 입력')}
       ${card('Claude 판정자', 'P', c.judge_claude, '실험 기록')}${card('GPT 판정자', 'P', c.judge_gpt, '실험 기록')}</div>
     <div class="note" style="margin-top:16px;font-size:15px">판정 질문: (1) 따라갈 수 있나 (2) 무엇을 광고하는지 아나 (3) 억지스럽지 않나 → 셋 다 되면 P · 판정자는 누가 만들었는지, 브리프, 컨셉 유무를 모른다</div>`; } });
-  if (c.board) S.push({ step:7, html:() => `<span class="tag" style="background:#888">참고 자료</span><h2>콘티: 발표용으로 줄여 그린 것</h2>
+  if (c.board) S.push({ step:8, html:() => `<span class="tag" style="background:#888">참고 자료</span><h2>콘티: 발표용으로 줄여 그린 것</h2>
     <div class="grid6">${c.board.map((b, i) => `<div class="c" data-i="${i}"><div class="im" style="${b[0] ? `background-image:url(${b[0]})` : ''}">${b[0] ? '' : '나눠페이'}</div><div class="t"><b>${i + 1}</b>${esc(b[1])}</div></div>`).join('')}</div>
     <div class="note" style="margin-top:12px">실제 광고안(8장면, 0 : 1 자책골)을 발표용으로 줄여 각색한 콘티 · 그림은 제미나이로 그린 것, 실험·평가에는 쓰지 않음</div>` });
 }
 
 // ---------- 그리기 ----------
-const STEPS = [['브리프',''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['② 극 고르기','s2'], ['② 광고안 (.md)','s2'], ['③ 검증','s3'], ['', ''], ['참고: 콘티','']];
+const STEPS = [['', ''], ['① 일상극',''], ['② 컨셉 입히기','s2'], ['이야기 창고',''], ['브리프',''], ['② 극 고르기','s2'], ['② 광고안 (.md)','s2'], ['③ 검증','s3'], ['참고: 콘티','']];
 function stepsBar(step) {
-  $('steps').innerHTML = STEPS.filter((x, k) => x[0] && (k !== 7 || !C || C.board)).map(([t, c]) => [t, c, STEPS.findIndex(y => y[0] === t)])
+  $('steps').innerHTML = STEPS.filter((x, k) => x[0] && (k !== 8 || !C || C.board)).map(([t, c]) => [t, c, STEPS.findIndex(y => y[0] === t)])
     .map(([t, c, k]) => `<span class="${c} ${k === step ? 'on' : (k < step ? 'done' : '')}">${t}</span>`).join('');
   $('count').textContent = `${cur + 1} / ${S.length}`;
-  $('badge').textContent = C ? `본 실험(run 07) 기록 재생 · ${C.model} (${C.tool})` : '본 실험(run 07) 기록 재생';
+  $('badge').textContent = C && cur > 0 ? `본 실험(run 07) 기록 재생 · ${C.model} (${C.tool})` : '본 실험(run 07) 기록 재생';
 }
 function typeInto(el, text, ms) {
   return new Promise(res => { el.classList.add('fill'); let i = 0; const step = Math.max(1, Math.ceil(text.length / (ms / 25)));
@@ -221,6 +245,11 @@ function wire() {
     pasted = true;
   };
   const g = $('gogo'); if (g) g.onclick = start;
+  document.querySelectorAll('.mpick button').forEach(el => el.onclick = () => { model = el.dataset.m; render(); });
+  const bg = $('begin'); if (bg) bg.onclick = begin;
+  document.querySelectorAll('.lib .k').forEach(el => el.onclick = () => { const x = C.lib[el.dataset.st].find(y => y.id === el.dataset.id);
+    $('mbox').innerHTML = `<div class="doc" style="border:0;box-shadow:none"><div class="bar2">📄 library/${x.id}.md <span>· ${esc(C.model)}가 쓴 원문 그대로 (브리프 보기 전)</span></div><div class="body" style="max-height:72vh">${x.html}</div></div>`;
+    $('modal').classList.add('open'); });
   document.querySelectorAll('.full').forEach(el => el.onclick = () => { const k = el.dataset.k;
     $('mbox').innerHTML = `<div class="doc" style="border:0;box-shadow:none"><div class="bar2">📄 ${esc(C[k + '_file'])} <span>· ${esc(C.model)}가 쓴 원문 그대로 (브리프 보기 전)</span></div><div class="body" style="max-height:72vh">${C[k + '_html']}</div></div>`;
     $('modal').classList.add('open'); });
@@ -241,10 +270,11 @@ function wire() {
     hv = { v:on.dataset.v, c:$('hc').value.trim() }; go(1);
   };
 }
+function begin() { C = D.cases[model]; tab = C.code; pasted = false; hv = null; build(); cur = 1; render(); }
 function start() {
-  if (!D.cases[tab]) return toast('이 데모는 B3·B4 기록만 재생합니다');
+  if (tab !== C.code) return toast('이 데모는 ' + C.model + '의 ' + C.code + ' 기록만 재생합니다');
   if (!pasted && !FIELDS.every(([k]) => $('f_' + k) && $('f_' + k).value.trim())) return toast('먼저 브리프를 넣어 주세요');
-  C = D.cases[tab]; build(); go(1);
+  const i = S.findIndex(s => s.step === 4); S[i].passed = true; cur = i; go(1);
 }
 function show(s) { $('main').innerHTML = `<div class="slide">${s.html()}</div>`; wire(); }
 function run(s) {
@@ -265,13 +295,12 @@ function render() { const s = S[cur]; stepsBar(s.step); if (s.run && !s.ran) run
 const go = d => {
   if (running && d > 0) return running();          // 실행 중에 → 를 누르면 바로 결과로
   if (running) { clearInterval(timer); timer = null; running = null; }
-  if (cur === 0 && d > 0 && !C) return start();
-  if (S[cur] && S[cur].html && $('submit') && d > 0 && !hv) return $('submit').click();
+  if (d > 0 && S[cur].gate && !(S[cur].step === 7 && hv) && !(S[cur].step === 4 && S[cur].passed)) { if (S[cur].step === 4) S[cur].passed = false; return S[cur].gate(); }
   cur = Math.max(0, Math.min(S.length - 1, cur + d)); render();
 };
 $('next').onclick = () => go(1);
 $('prev').onclick = () => go(-1);
-$('restart').onclick = () => { if (running) { clearInterval(timer); running = null; } C = null; hv = null; pasted = false; tab = 'B3'; S = [intro()]; cur = 0; render(); };
+$('restart').onclick = () => { if (running) { clearInterval(timer); running = null; } C = null; hv = null; pasted = false; S = [home()]; cur = 0; render(); };
 const modal = $('modal');
 modal.onclick = e => { if (e.target === modal || e.target.tagName === 'IMG') modal.classList.remove('open'); };
 document.addEventListener('keydown', e => {
@@ -280,7 +309,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
 });
-S = [intro()]; render();
+S = [home()]; render();
 </script>
 </body>
 </html>

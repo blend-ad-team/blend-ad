@@ -1,4 +1,5 @@
-"""발표용 데모: 브리프를 넣으면 ① 일상극 → ② 컨셉·광고 → 광고안(.md) → ③ 검증까지 흘러가는 모습을 실험 기록으로 재생한다.
+"""발표용 데모: 실제 파이프라인 순서대로 재생한다. 브리프 없이 ① 일상극 → ② 컨셉 입히기로 이야기 창고(24편)를 미리 쌓고,
+브리프가 오면 ② 극 고르기 → 광고안(.md) → ③ 검증. 본 실험(run 07) 기록을 그대로 쓴다.
 Usage: python3 prompts/demo/build_storyboard.py   → demo/storyboard/index.html (서버 없이 더블클릭으로 열림)
 
 - 사례 2개: B3 정산 앱(claude, 「정산 더비」)이 기본, B4 배달 치킨(gpt, 「혼자 들려던 명은 거둔다」)이 백업.
@@ -83,11 +84,19 @@ def human(rater, code):
     m = re.search(r'^%s: (P|NP)(?: — (.*))?$' % code, R('runs/07_eval/human/answers/%s.md' % rater), re.M)
     return {'v': m.group(1), 'c': m.group(2) or '', 'who': '%s · %s' % (rater, code)}
 
+def sojae_of(run, f):  # 1단 프롬프트에 준 소재 묶음 (2단은 같은 글자의 1단 것)
+    m = re.search(r'소재 묶음 for you: \*\*(.+?)\*\*', R('runs/%s/prompts/stage1_%s.txt' % (run, f[3])))
+    return m.group(1)
+
+def frame_type_of(run, f):  # 2단 프롬프트에 준 컨셉 종류 (형식 패러디 / 세계 치환 / 역할 치환)
+    return re.search(r'Frame type: \*\*(.+?)\*\*', R('runs/%s/prompts/stage2_%s.txt' % (run, f[3]))).group(1)
+
 def build_case(code, model, tool, run, s1f, s2f, adf, sojae, s1_no, pair, s2_concept, frame_pick, methods, unmet, hum, jkey, board):
     s1, s2, ad = R('runs/%s/library/%s' % (run, s1f)), R('runs/%s/library/%s' % (run, s2f)), R('runs/%s/ad/%s/%s' % (run, code, adf))
     selection = R('runs/%s/selection.md' % run)
     b = sec(selection, code)
-    assert s2f[:-3] in b
+    assert s2f[:-3] in b and s1f[3:5] == s2f[3:5] and sojae_of(run, s1f) == sojae and frame_pick[0].startswith(frame_type_of(run, s2f))
+    assert all(x in R('runs/%s/prompts/stage2_%s.txt' % (run, s2f[3])) for x in frame_pick[0].split(' → ')[1].replace(' 중 하나', '').split(' / '))
     for q in pair[0][2:]: assert q in s1, q
     for q in pair[1][2:]: assert q in s2, q
     assert unmet in ad and all(m in ad for m in methods[1])
@@ -100,6 +109,11 @@ def build_case(code, model, tool, run, s1f, s2f, adf, sojae, s1_no, pair, s2_con
         'code': code, 'model': model, 'tool': tool,
         's1_title': s1_title, 's1_sojae': sojae, 's1_end': ws(sec(s1, '결말 한 줄')), 's1_no': s1_no, 's1_sc': scene(sec(s1, '장면'), s1_no),
         's1_file': 'library/' + s1f, 's1_html': md_to_html(s1), 's2_file': 'library/' + s2f, 's2_html': md_to_html(s2),
+        'lib': {st: [{'id': f[:-3], 'title': R('runs/%s/library/%s' % (run, f)).splitlines()[0].lstrip('# '), 'sojae': sojae_of(run, f), 'ftype': frame_type_of(run, f),
+                      'html': md_to_html(R('runs/%s/library/%s' % (run, f)))}
+                     for f in sorted(os.listdir(os.path.join(ROOT, 'runs', run, 'library'))) if f.startswith(st.upper() + '_')]
+                for st in ('s1', 's2')},
+        'pick': s2f[:-3], 'example': s1f[:-3], 'frame_name': frame_pick[1], 'frame_type': frame_type_of(run, s2f),
         's2_title': s2_title, 's2_concept': s2_concept, 'pair': pair,
         'sel': [re.sub(r'^\s*-\s*', '', l) for l in b.splitlines() if re.match(r'\s+- (관객 상황|제품 자리|결말 방향)', l)],
         'unmet': re.search(r'못 채운 기준: (.*)', b).group(1).rstrip('.'),
@@ -108,12 +122,14 @@ def build_case(code, model, tool, run, s1f, s2f, adf, sojae, s1_no, pair, s2_con
         'judge_claude': j['Claude'][1], 'judge_gpt': j['GPT'][1], 'human': hum, 'board': board,
         # 실행 화면 로그: 본 실험에서 실제로 한 작업 순서(파일 이름·모델·장면 수·소재·컨셉 후보·광고화 방식은 기록 그대로)
         'logs': {
-            's1': ['model %s · 1단 일상극' % model, 'read skills/stage1_sketch/SKILL.md', '소재 묶음: %s (브리프 없음)' % sojae]
-                  + ['장면 쓰는 중 %d/%d' % (i, n_scenes(s1)) for i in range(1, n_scenes(s1) + 1)]
-                  + ['결말 한 줄 쓰는 중', 'save library/%s  「%s」' % (s1f, s1_title)],
-            's2': ['model %s · 2단 컨셉 입히기' % model, 'read skills/stage2_overlay/SKILL.md', 'read library/%s' % s1f,
-                   '컨셉 종류: %s' % frame_pick[0], '선택: %s' % frame_pick[1],
-                   '장면마다 대사·소품·행동을 컨셉의 말로 옮기는 중', '장르 규칙 점검 표 채우는 중', 'save library/%s  「%s」' % (s2f, s2_title)],
+            's1': ['model %s · 1단 일상극 · 소재 묶음 12개 × 1편 (브리프 없음)' % model, 'read skills/stage1_sketch/SKILL.md']
+                  + ['save library/%s.md  · %s  「%s」' % (f[:-3], sojae_of(run, f), R('runs/%s/library/%s' % (run, f)).splitlines()[0].lstrip('# '))
+                     for f in sorted(os.listdir(os.path.join(ROOT, 'runs', run, 'library'))) if f.startswith('S1_')]
+                  + ['이야기 창고에 일상극 12편 저장'],
+            's2': ['model %s · 2단 컨셉 입히기 · 일상극 12편마다 컨셉 1개 (브리프 없음)' % model, 'read skills/stage2_overlay/SKILL.md']
+                  + ['save library/%s.md  · %s  「%s」' % (f[:-3], frame_type_of(run, f), R('runs/%s/library/%s' % (run, f)).splitlines()[0].lstrip('# '))
+                     for f in sorted(os.listdir(os.path.join(ROOT, 'runs', run, 'library'))) if f.startswith('S2_')]
+                  + ['이야기 창고에 컨셉 입힌 극 12편 저장'],
             's3': ['model %s · 3단 극 고르기' % model, 'read briefs/%s' % [x['file'] for x in briefs if x['code'] == code][0][7:],
                    'read library/ 일상극 12편 + 컨셉 입힌 극 12편', '기준 확인: 관객 상황 · 제품 자리 · 결말 방향',
                    '고른 극: %s 「%s」' % (s2f[:-3], s2_title), '못 채운 기준: %s' % unmet],
