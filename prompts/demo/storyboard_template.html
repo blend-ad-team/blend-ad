@@ -159,14 +159,16 @@ function build() {
       <div class="arrow">→</div>
       <div class="card"><h3>나온 것: 「${esc(c.s1_title)}」</h3><div class="mid">${esc(c.s1_end)}</div></div>
     </div>
-    <div class="quote" style="margin-top:20px"><b>${c.s1_no}장</b> ${esc(c.s1_sc)}</div>` },
+    <div class="quote" style="margin-top:20px"><b>${c.s1_no}장</b> ${esc(c.s1_sc)}</div>
+    <div style="text-align:right;margin-top:14px"><button class="full" data-k="s1">📄 일상극 전체 보기</button></div>` },
   { step:2, run:{ title:'② 컨셉 입히기', lines:L.s2 }, html:() => `<span class="tag s2">② 컨셉 입히기</span><h2>같은 하루를 '${esc(c.logs.s2[4].slice(4))}'로</h2>
     <div class="card" style="margin-bottom:18px"><h3>나온 것: 「${esc(c.s2_title)}」</h3><div class="mid">${esc(c.s2_concept)}</div></div>
     <div class="row">
       <div class="quote" style="flex:1"><b>${esc(c.pair[0][0])}</b><br>${esc(c.pair[0][1])}</div>
       <div class="arrow">→</div>
       <div class="quote hl" style="flex:1"><b>${esc(c.pair[1][0])}</b><br>${esc(c.pair[1][1])}</div>
-    </div>` },
+    </div>
+    <div style="text-align:right;margin-top:14px"><button class="full" data-k="s2">📄 컨셉 입힌 극 전체 보기</button></div>` },
   { step:3, run:{ title:'② 극 고르기', lines:L.s3 }, html:() => `<span class="tag s2">② 광고 넣기</span><h2>브리프에 맞는 극을 고른다</h2>
     <div class="card"><h3>고른 극: 「${esc(c.s2_title)}」 · 세 기준 (AI가 남긴 기록)</h3>
       <ul class="check">${c.sel.map(s => `<li class="${s.includes('부분 충족') ? 'part' : ''}">${esc(s)}</li>`).join('')}</ul>
@@ -219,6 +221,9 @@ function wire() {
     pasted = true;
   };
   const g = $('gogo'); if (g) g.onclick = start;
+  document.querySelectorAll('.full').forEach(el => el.onclick = () => { const k = el.dataset.k;
+    $('mbox').innerHTML = `<div class="doc" style="border:0;box-shadow:none"><div class="bar2">📄 ${esc(C[k + '_file'])} <span>· ${esc(C.model)}가 쓴 원문 그대로 (브리프 보기 전)</span></div><div class="body" style="max-height:72vh">${C[k + '_html']}</div></div>`;
+    $('modal').classList.add('open'); });
   document.querySelectorAll('.jump').forEach(el => el.onclick = () => { const h = $(el.dataset.a), b = h.closest('.body'); b.scrollTop = h.offsetTop - 12; });
   const dl = $('dl'); if (dl) dl.onclick = () => { const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([C.ad_md], { type:'text/markdown' })); a.download = C.ad_file.replace(/\//g, '_'); a.click(); };

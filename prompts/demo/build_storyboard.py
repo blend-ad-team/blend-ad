@@ -99,6 +99,7 @@ def build_case(code, model, tool, run, s1f, s2f, adf, sojae, s1_no, pair, s2_con
     return {
         'code': code, 'model': model, 'tool': tool,
         's1_title': s1_title, 's1_sojae': sojae, 's1_end': ws(sec(s1, '결말 한 줄')), 's1_no': s1_no, 's1_sc': scene(sec(s1, '장면'), s1_no),
+        's1_file': 'library/' + s1f, 's1_html': md_to_html(s1), 's2_file': 'library/' + s2f, 's2_html': md_to_html(s2),
         's2_title': s2_title, 's2_concept': s2_concept, 'pair': pair,
         'sel': [re.sub(r'^\s*-\s*', '', l) for l in b.splitlines() if re.match(r'\s+- (관객 상황|제품 자리|결말 방향)', l)],
         'unmet': re.search(r'못 채운 기준: (.*)', b).group(1).rstrip('.'),
