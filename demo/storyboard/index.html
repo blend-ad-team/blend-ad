@@ -122,6 +122,21 @@
   .mpick { display:flex; gap:14px; justify-content:center; margin:26px 0 22px; }
   .mpick button { font-size:18px; padding:14px 24px; border-radius:12px; } .mpick button.on { border-color:var(--ink); box-shadow:0 0 0 2px var(--ink) inset; }
   .phase { display:inline-block; font-size:13px; font-weight:800; color:var(--quiet); margin-left:8px; }
+  .flow { display:flex; flex-direction:column; gap:6px; margin:14px 0 4px; }
+  .flow .ph { border-radius:18px; padding:16px 22px; } .flow .ph.a { background:#f3f1ec; } .flow .ph.b { background:#f8ece7; }
+  .flow .hd { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+  .flow .num { width:40px; height:40px; border-radius:50%; background:var(--ink); color:#fff; font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; }
+  .flow .tt { font-size:20px; font-weight:800; line-height:1.2; } .flow .st { font-size:14px; color:var(--quiet); }
+  .flow .pill { margin-left:auto; font-size:13px; font-weight:800; letter-spacing:.12em; padding:6px 13px; border-radius:8px; background:#e6e4df; color:#555; }
+  .flow .ph.b .pill { background:#f1d6cb; color:#9a4a33; }
+  .flow .bx { background:#fff; border:1px solid var(--line); border-radius:13px; padding:13px 18px; flex:1; }
+  .flow .r { display:flex; align-items:center; gap:14px; }
+  .flow .op { font-size:24px; color:#999; } .flow .op.ar { color:#a0644f; font-weight:800; }
+  .flow .lb { display:flex; align-items:center; gap:14px; } .flow .ic { font-size:24px; color:var(--accent); width:26px; text-align:center; }
+  .flow .lb .n { margin-left:auto; font-size:30px; font-weight:800; } .flow .bn { font-size:17px; font-weight:800; } .flow .bs { font-size:13.5px; color:var(--quiet); margin-top:3px; }
+  .flow .c { text-align:center; } .flow .bx.g { background:#f3f9f4; border-color:#cfe5d6; }
+  .flow .pair { text-align:center; font-size:14px; color:var(--quiet); margin-top:10px; } .flow .pair span { color:var(--accent); font-weight:800; margin-right:8px; }
+  .flow .down { text-align:center; font-size:22px; color:#999; line-height:1; }
   ul.check li.part:before { content:"△"; background:#fff3d6; color:#b07800; }
 </style>
 </head>
@@ -146,9 +161,20 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on
 
 // ---------- 화면 목록 (실제 파이프라인 순서) ----------
 function home() {
-  return { step:0, gate:() => begin(), html:() => `<h1>일상극 같은 광고, AI에게 맡기기</h1>
-    <div class="sub">브리프 없이 이야기부터 쌓아 두고(① 일상극 → ② 컨셉 입히기), 브리프가 오면 그중에서 골라 광고로 만든다(② 극 고르기 → 광고안), 그리고 ③ 검증.</div>
-    <div class="mpick">${Object.values(D.cases).map(c => `<button data-m="${c.code}" class="${c.code === model ? 'on' : ''}">${esc(c.model)}<br><span style="font-size:13px;color:#6b6b6b">${esc(c.tool)}</span></button>`).join('')}</div>
+  return { step:0, gate:() => begin(), html:() => `<h1 style="font-size:34px;margin:0">일상극 같은 광고, AI에게 맡기기</h1>
+    <div class="flow">
+      <div class="ph a"><div class="hd"><div class="num">01</div><div><div class="tt">사전 구축</div><div class="st">광고 브리프 입력 전</div></div><div class="pill">LIBRARY</div></div>
+        <div class="r"><div class="bx lb"><div class="ic">▤</div><div><div class="bn">일상극</div><div class="bs">일상적 소재 · 인물 · 사건 · 결말</div></div><div class="n">12편</div></div>
+          <div class="op">+</div>
+          <div class="bx lb"><div class="ic">✳</div><div><div class="bn">컨셉 적용본</div><div class="bs">각 일상극에 컨셉을 입힌 이야기</div></div><div class="n">12편</div></div></div>
+        <div class="pair"><span>↕</span>일상극과 컨셉 적용본을 사전에 짝지어 축적</div></div>
+      <div class="down">↓</div>
+      <div class="ph b"><div class="hd"><div class="num">02</div><div><div class="tt">브리프 기반 광고화</div><div class="st">광고 의뢰가 들어온 뒤</div></div><div class="pill">ON DEMAND</div></div>
+        <div class="r"><div class="bx c"><div class="bn">광고 브리프</div><div class="bs">제품 · 목적 · 타겟 · 매체</div></div><div class="op ar">→</div>
+          <div class="bx c"><div class="bn">기존 극 매칭</div><div class="bs">관객 상황 · 제품 자리 · 결말 방향</div></div><div class="op ar">→</div>
+          <div class="bx c g"><div class="bn">광고 기획안</div><div class="bs">제품을 자연스럽게 결합한 장면 구성</div></div></div></div>
+    </div>
+    <div class="mpick" style="margin:14px 0 12px">${Object.values(D.cases).map(c => `<button data-m="${c.code}" class="${c.code === model ? 'on' : ''}">${esc(c.model)}<br><span style="font-size:13px;color:#6b6b6b">${esc(c.tool)}</span></button>`).join('')}</div>
     <div style="text-align:center"><button class="primary go" id="begin">▶ 이야기 쌓기 시작</button></div>` };
 }
 const libGrid = (c, mark, cls) => `<div class="lib ${cls || ''}">${['s1', 's2'].map(st => `<h3>${st === 's1' ? '① 일상극 12편 (브리프 없이)' : '② 컨셉 입힌 극 12편 (같은 이야기에 컨셉만)'}</h3>
